@@ -1,12 +1,11 @@
-const express = require('express');
-const auth = require('../middlewares/auth');
-const upload = require('../utils/multer');
-const Movie = require('../models/movie');
-const userModeling = require('../utils/userModeling');
+import express from 'express';
+import auth from '../middlewares/auth.js';
+import upload from '../utils/multer.js';
+import Movie from '../models/movie.js';
+import userModeling from '../utils/userModeling.js';
 
-const router = new express.Router();
+const router = express.Router();
 
-// Create a movie
 router.post('/movies', auth.enhance, async (req, res) => {
   const movie = new Movie(req.body);
   try {
@@ -43,7 +42,6 @@ router.get(
   }
 );
 
-// Get all movies
 router.get('/movies', async (req, res) => {
   try {
     const movies = await Movie.find({});
@@ -53,7 +51,6 @@ router.get('/movies', async (req, res) => {
   }
 });
 
-// Get movie by id
 router.get('/movies/:id', async (req, res) => {
   const _id = req.params.id;
 
@@ -66,7 +63,6 @@ router.get('/movies/:id', async (req, res) => {
   }
 });
 
-// Update movie by id
 router.put('/movies/:id', auth.enhance, async (req, res) => {
   const _id = req.params.id;
   const updates = Object.keys(req.body);
@@ -96,7 +92,6 @@ router.put('/movies/:id', auth.enhance, async (req, res) => {
   }
 });
 
-// Delete movie by id
 router.delete('/movies/:id', auth.enhance, async (req, res) => {
   const _id = req.params.id;
   try {
@@ -107,7 +102,6 @@ router.delete('/movies/:id', auth.enhance, async (req, res) => {
   }
 });
 
-// Movies User modeling (Get Movies Suggestions)
 router.get('/movies/usermodeling/:username', async (req, res) => {
   const { username } = req.params;
   try {
@@ -118,4 +112,4 @@ router.get('/movies/usermodeling/:username', async (req, res) => {
   }
 });
 
-module.exports = router;
+export default router;

@@ -1,8 +1,8 @@
-const express = require('express');
-const auth = require('../middlewares/auth');
-const mail = require('../utils/mail');
+import express from 'express';
+import auth from '../middlewares/auth.js';
+import mail from '../utils/mail.js';
 
-const router = new express.Router();
+const router = express.Router();
 
 const createMailOptions = (data) => {
   const { to, host, movie, date, time, cinema, image, seat } = data;
@@ -26,7 +26,6 @@ const createMailOptions = (data) => {
   };
 };
 
-// Send Invitation Emails
 router.post('/invitations', auth.simple, async (req, res) => {
   const invitations = req.body;
   const promises = invitations.map((invitation) => {
@@ -42,4 +41,5 @@ router.post('/invitations', auth.simple, async (req, res) => {
 
   Promise.all(promises).then((result) => res.status(201).json(result));
 });
-module.exports = router;
+
+export default router;

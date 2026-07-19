@@ -9,7 +9,7 @@ import {
   SET_INVITATION,
   SET_SUGGESTED_SEATS,
   SET_QR_CODE
-} from '../types';
+} from '@/store/types';
 
 const initialState = {
   selectedSeats: [],

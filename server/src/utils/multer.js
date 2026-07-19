@@ -1,28 +1,19 @@
-const multer = require('multer');
+import multer from 'multer';
+import path from 'path';
+import { fileURLToPath } from 'url';
 
-const storage = path =>
-  multer.diskStorage({
-    destination: './uploads/' + path,
-    filename: (req, file, cb) => {
-      cb(null, `${Date.now()}-${file.originalname}`);
-    },
-  });
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
-const upload = path =>
-  multer({
-    storage: storage(path),
-    fileFilter: (req, file, cb) => {
-      if (
-        file.mimetype === 'image/png' ||
-        file.mimetype === 'image/jpg' ||
-        file.mimetype === 'image/jpeg'
-      ) {
-        cb(null, true);
-      } else {
-        cb(null, false);
-        return cb(new Error('Only .png, .jpg and .jpeg format allowed!'));
-      }
-    },
-  });
+const storage = (folder) => multer.diskStorage({
+  destination: (req, file, cb) => {
+    cb(null, path.join(__dirname, '../../uploads/' + folder));
+  },
+  filename: (req, file, cb) => {
+    cb(null, Date.now() + '-' + file.originalname);
+  }
+});
 
-module.exports = upload;
+const upload = (folder) => multer({ storage: storage(folder) });
+
+export default upload;

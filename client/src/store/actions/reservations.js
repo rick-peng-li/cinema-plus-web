@@ -1,4 +1,4 @@
-import { GET_RESERVATIONS, GET_RESERVATION_SUGGESTED_SEATS } from '../types';
+import { GET_RESERVATIONS, GET_RESERVATION_SUGGESTED_SEATS } from '@/store/types';
 import { setAlert } from './alert';
 
 export const getReservations = () => async dispatch => {
@@ -117,6 +117,30 @@ export const removeReservation = id => async dispatch => {
     return {
       status: 'error',
       message: ' Reservation have not been deleted, try again.'
+    };
+  }
+};
+
+export const checkinReservation = id => async dispatch => {
+  try {
+    const token = localStorage.getItem('jwtToken');
+    const url = '/reservations/checkin/' + id;
+    const response = await fetch(url, {
+      method: 'PATCH',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      }
+    });
+    if (response.ok) {
+      dispatch(setAlert('Checkin Successful', 'success', 5000));
+      return { status: 'success', message: 'Checkin Successful' };
+    }
+  } catch (error) {
+    dispatch(setAlert(error.message, 'error', 5000));
+    return {
+      status: 'error',
+      message: 'Checkin failed, try again.'
     };
   }
 };

@@ -1,11 +1,10 @@
-const express = require('express');
-const upload = require('../utils/multer');
-const User = require('../models/user');
-const auth = require('../middlewares/auth');
+import express from 'express';
+import upload from '../utils/multer.js';
+import User from '../models/user.js';
+import auth from '../middlewares/auth.js';
 
-const router = new express.Router();
+const router = express.Router();
 
-// Create a user
 router.post('/users', async (req, res) => {
   try {
     const {role} = req.body;
@@ -40,7 +39,6 @@ router.post('/users/photo/:id', upload('users').single('file'), async (req, res,
   }
 });
 
-// Login User
 router.post('/users/login', async (req, res) => {
   try {
     const user = await User.findByCredentials(req.body.username, req.body.password);
@@ -103,7 +101,6 @@ router.post('/users/login/google', async (req, res) => {
   }
 });
 
-// Logout user
 router.post('/users/logout', auth.simple, async (req, res) => {
   try {
     req.user.tokens = req.user.tokens.filter((token) => {
@@ -116,7 +113,6 @@ router.post('/users/logout', auth.simple, async (req, res) => {
   }
 });
 
-// Logout all
 router.post('/users/logoutAll', auth.enhance, async (req, res) => {
   try {
     req.user.tokens = [];
@@ -127,7 +123,6 @@ router.post('/users/logoutAll', auth.enhance, async (req, res) => {
   }
 });
 
-// Get all users
 router.get('/users', auth.enhance, async (req, res) => {
   if (req.user.role !== 'superadmin')
     return res.status(400).send({
@@ -141,7 +136,6 @@ router.get('/users', auth.enhance, async (req, res) => {
   }
 });
 
-// User infos
 router.get('/users/me', auth.simple, async (req, res) => {
   try {
     res.send(req.user);
@@ -150,7 +144,6 @@ router.get('/users/me', auth.simple, async (req, res) => {
   }
 });
 
-// Get user by id only for admin
 router.get('/users/:id', auth.enhance, async (req, res) => {
   if (req.user.role !== 'superadmin')
     return res.status(400).send({
@@ -166,9 +159,7 @@ router.get('/users/:id', auth.enhance, async (req, res) => {
   }
 });
 
-// Edit/Update user
 router.patch('/users/me', auth.simple, async (req, res) => {
-  console.log(req.body);
   const updates = Object.keys(req.body);
   const allowedUpdates = ['name', 'phone', 'username', 'email', 'password'];
   const isValidOperation = updates.every((update) => allowedUpdates.includes(update));
@@ -184,7 +175,6 @@ router.patch('/users/me', auth.simple, async (req, res) => {
   }
 });
 
-// Admin can update user by id
 router.patch('/users/:id', auth.enhance, async (req, res) => {
   if (req.user.role !== 'superadmin')
     return res.status(400).send({
@@ -210,7 +200,6 @@ router.patch('/users/:id', auth.enhance, async (req, res) => {
   }
 });
 
-// Delete by id
 router.delete('/users/:id', auth.enhance, async (req, res) => {
   if (req.user.role !== 'superadmin')
     return res.status(400).send({
@@ -241,4 +230,4 @@ router.delete('/users/me', auth.simple, async (req, res) => {
   }
 });
 
-module.exports = router;
+export default router;

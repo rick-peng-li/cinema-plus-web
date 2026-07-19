@@ -2,9 +2,13 @@
 
 > 基于 MERN 栈的在线电影票预订 Web 应用
 
+[![GitHub license](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/georgesimos/Movie-app/blob/master/LICENSE)
+
 ## 项目简介
 
 Cinema + 是一个完整的在线电影票预订系统，采用 MongoDB、Express.js、React/Redux 和 Node.js 构建。系统分为用户端和管理端两部分，提供电影浏览、影院查询、座位选择、预订管理等核心功能。
+
+**项目地址**: [https://github.com/georgesimos/Movie-app](https://github.com/georgesimos/Movie-app)
 
 ## 技术架构
 
@@ -12,26 +16,27 @@ Cinema + 是一个完整的在线电影票预订系统，采用 MongoDB、Expres
 
 | 技术 | 版本 | 说明 |
 |------|------|------|
-| React | 16.11.0 | 用户界面框架 |
-| Redux | 4.0.4 | 状态管理 |
-| React Router | 5.1.2 | 路由管理 |
-| Material-UI | 4.6.0 | UI 组件库 |
-| Chart.js | 2.9.2 | 数据可视化 |
-| FullCalendar | 4.3.1 | 日历组件 |
-| React Slick | 0.25.2 | 轮播组件 |
+| React | 18.3.1 | 用户界面框架 |
+| Vite | 5.4.21 | 构建工具 |
+| Redux | 5.0.1 | 状态管理 |
+| React Router | 6.23.1 | 路由管理 |
+| Material-UI | 5.18.0 | UI 组件库 |
+| Chart.js | 4.4.3 | 数据可视化 |
+| FullCalendar | 6.1.11 | 日历组件 |
+| React Slick | 0.30.2 | 轮播组件 |
 
 ### 后端技术栈
 
 | 技术 | 版本 | 说明 |
 |------|------|------|
-| Node.js | 12.x+ | 运行时环境 |
-| Express.js | 4.16.4 | Web 应用框架 |
-| MongoDB | 4.x+ | NoSQL 数据库 |
-| Mongoose | 5.5.4 | MongoDB ODM |
-| JSON Web Token | 8.5.1 | 身份认证 |
+| Node.js | 18.x+ | 运行时环境 |
+| Express.js | 4.19.2 | Web 应用框架 |
+| MongoDB | 6.x+ | NoSQL 数据库 |
+| Mongoose | 8.4.0 | MongoDB ODM |
+| JSON Web Token | 9.0.2 | 身份认证 |
 | Bcrypt.js | 2.4.3 | 密码加密 |
-| Nodemailer | 6.3.1 | 邮件发送 |
-| QRCode | 1.4.4 | 二维码生成 |
+| Nodemailer | 6.9.13 | 邮件发送 |
+| QRCode | 1.5.3 | 二维码生成 |
 
 ## 功能模块
 
@@ -162,85 +167,100 @@ Cinema + 是一个完整的在线电影票预订系统，采用 MongoDB、Expres
 ```
 cinema-plus-web/
 ├── client/                    # 前端应用
-│   ├── public/               # 静态资源
 │   ├── src/
-│   │   ├── components/       # 通用组件
-│   │   ├── layouts/          # 布局组件
-│   │   ├── pages/            # 页面组件
-│   │   ├── routers/          # 路由配置
-│   │   ├── store/            # Redux 状态管理
-│   │   ├── data/             # 数据服务
-│   │   └── assets/           # 静态资源
+│   │   ├── components/        # 组件
+│   │   │   └── layouts/       # 布局组件
+│   │   ├── pages/             # 页面组件
+│   │   │   ├── Admin/         # 管理端页面
+│   │   │   └── Public/        # 用户端页面
+│   │   ├── router/            # 路由配置
+│   │   ├── store/             # Redux 状态管理
+│   │   │   ├── actions/       # 动作
+│   │   │   ├── reducers/      # 处理器
+│   │   │   └── types/         # 类型定义
+│   │   ├── App.jsx            # 应用入口组件
+│   │   ├── main.jsx           # 应用入口文件
+│   │   └── index.css          # 全局样式
+│   ├── index.html             # HTML 模板
+│   ├── vite.config.js         # Vite 配置
+│   ├── jsconfig.json          # JS 配置
 │   └── package.json
-├── server/                   # 后端应用
+├── server/                    # 后端应用
 │   ├── src/
-│   │   ├── routes/           # API 路由
-│   │   ├── models/           # 数据模型
-│   │   ├── middlewares/      # 中间件
-│   │   ├── utils/            # 工具函数
-│   │   └── db/               # 数据库连接
+│   │   ├── routes/            # API 路由
+│   │   ├── models/            # 数据模型
+│   │   ├── middlewares/       # 中间件
+│   │   ├── utils/             # 工具函数
+│   │   ├── db/                # 数据库连接
+│   │   └── index.js           # 服务入口
+│   ├── .env                   # 环境变量
 │   └── package.json
-├── Dockerfile                # Docker 配置
-├── LICENSE                   # 许可证
-└── README.md                 # 项目说明
+├── Dockerfile                 # Docker 配置
+├── LICENSE                    # 许可证
+└── README.md                  # 项目说明
 ```
 
 ## 启动方式
 
 ### 环境要求
 
-- Node.js 12.x 或更高版本
-- MongoDB 4.x 或更高版本
+- Node.js 18.x 或更高版本
+- MongoDB 6.x 或更高版本
+- Docker（可选）
 
 ### 安装依赖
 
 ```bash
-# 安装客户端依赖
-cd client
+# 安装服务端依赖
+cd server
 npm install
 
-# 安装服务端依赖
-cd ../server
+# 安装客户端依赖
+cd ../client
 npm install
 ```
 
 ### 配置环境变量
 
-在 `server` 和 `client` 目录下创建 `.env` 文件：
+在 `server` 目录下创建 `.env` 文件：
 
-**服务端 (.env)**
 ```
 PORT=8080
 MONGODB_URI=mongodb://localhost:27017/cinema-plus
-JWT_SECRET=your_jwt_secret_key
-```
-
-**客户端 (.env)**
-```
-REACT_APP_API_URL=http://localhost:8080
+JWT_SECRET=your_jwt_secret_key_here
 ```
 
 ### 启动服务
 
 ```bash
+# 启动服务端（终端1）
+cd server
+npm run dev
+
+# 启动客户端（终端2）
+cd client
+npm run dev
+```
+
+### 使用 Docker 启动
+
+```bash
+# 启动 MongoDB
+docker run -d -p 27017:27017 mongo
+
 # 启动服务端
 cd server
 npm run dev
 
-# 启动客户端（新终端）
+# 启动客户端
 cd client
-npm start
+npm run dev
 ```
 
-### 从根目录启动
+### 访问地址
 
-```bash
-# 启动服务端
-npm run server
-
-# 启动客户端（新终端）
-npm run client
-```
+- 前端：http://localhost:5173
+- 后端 API：http://localhost:8080
 
 ## 许可证
 

@@ -6,7 +6,7 @@ import {
   TOGGLE_USER_DIALOG,
   SELECT_USER,
   SELECT_ALL_USERS
-} from '../types';
+} from '@/store/types';
 
 const initialState = {
   users: [],

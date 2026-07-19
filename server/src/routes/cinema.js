@@ -1,12 +1,11 @@
-const express = require('express');
-const auth = require('../middlewares/auth');
-const upload = require('../utils/multer');
-const Cinema = require('../models/cinema');
-const userModeling = require('../utils/userModeling');
+import express from 'express';
+import auth from '../middlewares/auth.js';
+import upload from '../utils/multer.js';
+import Cinema from '../models/cinema.js';
+import userModeling from '../utils/userModeling.js';
 
-const router = new express.Router();
+const router = express.Router();
 
-// Create a cinema
 router.post('/cinemas', auth.enhance, async (req, res) => {
   const cinema = new Cinema(req.body);
   try {
@@ -38,7 +37,6 @@ router.post('/cinemas/photo/:id', upload('cinemas').single('file'), async (req, 
   }
 });
 
-// Get all cinemas
 router.get('/cinemas', async (req, res) => {
   try {
     const cinemas = await Cinema.find({});
@@ -48,7 +46,6 @@ router.get('/cinemas', async (req, res) => {
   }
 });
 
-// Get cinema by id
 router.get('/cinemas/:id', async (req, res) => {
   const _id = req.params.id;
   try {
@@ -60,7 +57,6 @@ router.get('/cinemas/:id', async (req, res) => {
   }
 });
 
-// Update cinema by id
 router.patch('/cinemas/:id', auth.enhance, async (req, res) => {
   const _id = req.params.id;
   const updates = Object.keys(req.body);
@@ -80,7 +76,6 @@ router.patch('/cinemas/:id', auth.enhance, async (req, res) => {
   }
 });
 
-// Delete cinema by id
 router.delete('/cinemas/:id', auth.enhance, async (req, res) => {
   const _id = req.params.id;
   try {
@@ -92,7 +87,6 @@ router.delete('/cinemas/:id', auth.enhance, async (req, res) => {
   }
 });
 
-// Cinema User modeling (GET ALL CINEMAS)
 router.get('/cinemas/usermodeling/:username', async (req, res) => {
   const { username } = req.params;
   try {
@@ -104,4 +98,4 @@ router.get('/cinemas/usermodeling/:username', async (req, res) => {
   }
 });
 
-module.exports = router;
+export default router;

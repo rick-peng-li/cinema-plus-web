@@ -6,7 +6,7 @@ import {
   LOGIN_SUCCESS,
   LOGIN_FAIL,
   LOGOUT
-} from '../types';
+} from '@/store/types';
 
 const initialState = {
   token: localStorage.getItem('jwtToken'),

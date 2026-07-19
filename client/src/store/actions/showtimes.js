@@ -4,7 +4,7 @@ import {
   SELECT_ALL_SHOWTIMES,
   GET_SHOWTIMES,
   DELETE_SHOWTIME
-} from '../types';
+} from '@/store/types';
 import { setAlert } from './alert';
 
 export const toggleDialog = () => ({ type: TOGGLE_DIALOG });

@@ -1,52 +1,49 @@
-const mongoose = require('mongoose');
+import mongoose from 'mongoose';
 
-const { Schema } = mongoose;
-const reservationSchema = new Schema({
+const reservationSchema = new mongoose.Schema({
   date: {
     type: Date,
-    required: true,
+    required: true
   },
   startAt: {
     type: String,
-    required: true,
-    trim: true,
+    required: true
   },
   seats: {
-    type: [Schema.Types.Mixed],
-    required: true,
+    type: [String],
+    required: true
   },
   ticketPrice: {
     type: Number,
-    required: true,
+    required: true
   },
   total: {
     type: Number,
-    required: true,
-  },
-  movieId: {
-    type: Schema.Types.ObjectId,
-    ref: 'Movie',
-    required: true,
-  },
-  cinemaId: {
-    type: Schema.Types.ObjectId,
-    ref: 'Cinema',
-    required: true,
+    required: true
   },
   username: {
     type: String,
-    required: true,
+    required: true
   },
   phone: {
-    type: String,
-    required: true,
+    type: String
   },
   checkin: {
     type: Boolean,
-    default: false,
+    default: false
   },
+  movieId: {
+    type: mongoose.Schema.Types.ObjectId,
+    required: true,
+    ref: 'Movie'
+  },
+  cinemaId: {
+    type: mongoose.Schema.Types.ObjectId,
+    required: true,
+    ref: 'Cinema'
+  }
 });
 
 const Reservation = mongoose.model('Reservation', reservationSchema);
 
-module.exports = Reservation;
+export default Reservation;

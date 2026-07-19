@@ -4,7 +4,7 @@ import {
   SELECT_SHOWTIMES,
   SELECT_ALL_SHOWTIMES,
   DELETE_SHOWTIME
-} from '../types';
+} from '@/store/types';
 
 const initialState = {
   showtimes: [],

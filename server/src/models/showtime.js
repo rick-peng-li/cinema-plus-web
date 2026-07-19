@@ -1,32 +1,30 @@
-const mongoose = require('mongoose');
+import mongoose from 'mongoose';
 
-const { Schema } = mongoose;
-const showtimeSchema = new Schema({
+const showtimeSchema = new mongoose.Schema({
   startAt: {
     type: String,
-    required: true,
-    trim: true,
+    required: true
   },
   startDate: {
     type: Date,
-    required: true,
+    required: true
   },
   endDate: {
     type: Date,
-    required: true,
+    required: true
   },
   movieId: {
-    type: Schema.Types.ObjectId,
-    ref: 'Movie',
+    type: mongoose.Schema.Types.ObjectId,
     required: true,
+    ref: 'Movie'
   },
   cinemaId: {
-    type: Schema.Types.ObjectId,
-    ref: 'Cinema',
+    type: mongoose.Schema.Types.ObjectId,
     required: true,
-  },
+    ref: 'Cinema'
+  }
 });
 
 const Showtime = mongoose.model('Showtime', showtimeSchema);
 
-module.exports = Showtime;
+export default Showtime;

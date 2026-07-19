@@ -1,97 +1,71 @@
-const mongoose = require('mongoose');
-const validator = require('validator');
-const bcrypt = require('bcryptjs');
-const jwt = require('jsonwebtoken');
+import mongoose from 'mongoose';
+import validator from 'validator';
+import bcrypt from 'bcryptjs';
+import jwt from 'jsonwebtoken';
 
-const { Schema } = mongoose;
-const userSchema = Schema(
-  {
-    name: {
-      type: String,
-      required: true,
-      trim: true,
-    },
-    username: {
-      type: String,
-      unique: true,
-      required: true,
-      trim: true,
-      lowercase: true,
-    },
-    email: {
-      type: String,
-      unique: true,
-      required: true,
-      trim: true,
-      lowercase: true,
-      validate(value) {
-        if (!validator.isEmail(value)) {
-          throw new Error('email is invalid');
-        }
-      },
-    },
-    password: {
-      type: String,
-      trim: true,
-      minlength: 7,
-      validate(value) {
-        if (value.toLowerCase().includes('password')) {
-          throw new Error('Password should not contain word: password');
-        }
-      },
-    },
-    role: {
-      type: String,
-      default: 'guest',
-      enum: ['guest', 'admin', 'superadmin'],
-    },
-
-    facebook: String,
-    google: String,
-
-    phone: {
-      type: String,
-      unique: true,
-      trim: true,
-      validate(value) {
-        if (!validator.isMobilePhone(value)) {
-          throw new Error('Phone is invalid');
-        }
-      },
-    },
-    imageurl: {
-      type: String,
-    },
-    tokens: [
-      {
-        token: {
-          type: String,
-          required: true,
-        },
-      },
-    ],
+const userSchema = new mongoose.Schema({
+  name: {
+    type: String,
+    required: true,
+    trim: true
   },
-  {
-    timestamps: true,
-  }
-);
-
-userSchema.methods.toJSON = function() {
-  const user = this;
-  const userObject = user.toObject();
-  if (!userObject.role === 'superadmin') {
-    delete userObject.updatedAt;
-    delete userObject.__v;
-  }
-  delete userObject.password;
-  delete userObject.tokens;
-
-  return userObject;
-};
+  username: {
+    type: String,
+    required: true,
+    unique: true,
+    trim: true
+  },
+  email: {
+    type: String,
+    required: true,
+    unique: true,
+    trim: true,
+    lowercase: true,
+    validate(value) {
+      if (!validator.isEmail(value)) {
+        throw new Error('Email is invalid');
+      }
+    }
+  },
+  password: {
+    type: String,
+    required: true,
+    trim: true,
+    minlength: 7,
+    validate(value) {
+      if (value.toLowerCase().includes('password')) {
+        throw new Error('Password cannot contain "password"');
+      }
+    }
+  },
+  phone: {
+    type: String,
+    trim: true
+  },
+  imageurl: {
+    type: String
+  },
+  role: {
+    type: String,
+    default: 'user'
+  },
+  facebook: {
+    type: String
+  },
+  google: {
+    type: String
+  },
+  tokens: [{
+    token: {
+      type: String,
+      required: true
+    }
+  }]
+});
 
 userSchema.methods.generateAuthToken = async function() {
   const user = this;
-  const token = jwt.sign({ _id: user._id.toString() }, 'mySecret');
+  const token = jwt.sign({ _id: user._id.toString() }, process.env.JWT_SECRET);
   user.tokens = user.tokens.concat({ token });
   await user.save();
   return token;
@@ -99,15 +73,16 @@ userSchema.methods.generateAuthToken = async function() {
 
 userSchema.statics.findByCredentials = async (username, password) => {
   const user = await User.findOne({ username });
-  if (!user) throw new Error('Unable to login');
-
+  if (!user) {
+    throw new Error('Unable to login');
+  }
   const isMatch = await bcrypt.compare(password, user.password);
-  if (!isMatch) throw new Error('Unable to login');
-
+  if (!isMatch) {
+    throw new Error('Unable to login');
+  }
   return user;
 };
 
-// Hash the plain text password before save
 userSchema.pre('save', async function(next) {
   const user = this;
   if (user.isModified('password')) {
@@ -118,4 +93,4 @@ userSchema.pre('save', async function(next) {
 
 const User = mongoose.model('User', userSchema);
 
-module.exports = User;
+export default User;

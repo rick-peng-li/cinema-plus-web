@@ -9,7 +9,7 @@ import {
   RESET_CHECKOUT,
   SET_SUGGESTED_SEATS,
   SET_QR_CODE
-} from '../types';
+} from '@/store/types';
 
 export const setSelectedSeats = seats => ({
   type: SET_SELECTED_SEATS,

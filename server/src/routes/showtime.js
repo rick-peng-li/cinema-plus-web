@@ -1,10 +1,9 @@
-const express = require('express');
-const auth = require('../middlewares/auth');
-const Showtime = require('../models/showtime');
+import express from 'express';
+import auth from '../middlewares/auth.js';
+import Showtime from '../models/showtime.js';
 
-const router = new express.Router();
+const router = express.Router();
 
-// Create a showtime
 router.post('/showtimes', auth.enhance, async (req, res) => {
   const showtime = new Showtime(req.body);
   try {
@@ -15,7 +14,6 @@ router.post('/showtimes', auth.enhance, async (req, res) => {
   }
 });
 
-// Get all showtimes
 router.get('/showtimes', async (req, res) => {
   try {
     const showtimes = await Showtime.find({});
@@ -25,7 +23,6 @@ router.get('/showtimes', async (req, res) => {
   }
 });
 
-// Get showtime by id
 router.get('/showtimes/:id', async (req, res) => {
   const _id = req.params.id;
   try {
@@ -36,7 +33,6 @@ router.get('/showtimes/:id', async (req, res) => {
   }
 });
 
-// Update showtime by id
 router.patch('/showtimes/:id', auth.enhance, async (req, res) => {
   const _id = req.params.id;
   const updates = Object.keys(req.body);
@@ -55,7 +51,6 @@ router.patch('/showtimes/:id', auth.enhance, async (req, res) => {
   }
 });
 
-// Delete showtime by id
 router.delete('/showtimes/:id', auth.enhance, async (req, res) => {
   const _id = req.params.id;
   try {
@@ -66,4 +61,4 @@ router.delete('/showtimes/:id', auth.enhance, async (req, res) => {
   }
 });
 
-module.exports = router;
+export default router;

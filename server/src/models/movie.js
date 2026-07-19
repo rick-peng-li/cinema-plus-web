@@ -1,60 +1,52 @@
-const mongoose = require('mongoose');
+import mongoose from 'mongoose';
 
-const { Schema } = mongoose;
-const movieSchema = new Schema({
+const movieSchema = new mongoose.Schema({
   title: {
     type: String,
     required: true,
-    trim: true,
-    lowercase: true,
+    trim: true
   },
   image: {
-    type: String,
+    type: String
   },
   language: {
     type: String,
     required: true,
-    trim: true,
-    lowercase: true,
+    trim: true
   },
   genre: {
     type: String,
     required: true,
-    trim: true,
-    lowercase: true,
+    trim: true
   },
   director: {
     type: String,
     required: true,
-    trim: true,
-    lowercase: true,
+    trim: true
   },
   cast: {
-    type: String,
-    required: true,
-    trim: true,
-    lowercase: true,
+    type: [String],
+    required: true
   },
   description: {
     type: String,
     required: true,
-    trim: true,
-    lowercase: true,
+    trim: true
   },
   duration: {
     type: Number,
-    required: true,
+    required: true
   },
   releaseDate: {
     type: Date,
-    required: true,
+    required: true
   },
   endDate: {
     type: Date,
-    required: true,
-  },
+    required: true
+  }
 });
 
 const Movie = mongoose.model('Movie', movieSchema);
 
-module.exports = Movie;
+export default Movie;

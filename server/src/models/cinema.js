@@ -1,36 +1,33 @@
-const mongoose = require('mongoose');
+import mongoose from 'mongoose';
 
-const { Schema } = mongoose;
-
-const cinemaSchema = new Schema({
+const cinemaSchema = new mongoose.Schema({
   name: {
     type: String,
     required: true,
-    trim: true,
+    trim: true
+  },
+  image: {
+    type: String
   },
   ticketPrice: {
     type: Number,
-    required: true,
+    required: true
   },
   city: {
     type: String,
     required: true,
-    trim: true,
-    lowercase: true,
+    trim: true
   },
   seats: {
-    type: [Schema.Types.Mixed],
-    required: true,
+    type: Number,
+    required: true
   },
   seatsAvailable: {
     type: Number,
-    required: true,
-  },
-  image: {
-    type: String,
-  },
+    required: true
+  }
 });
 
 const Cinema = mongoose.model('Cinema', cinemaSchema);
 
-module.exports = Cinema;
+export default Cinema;

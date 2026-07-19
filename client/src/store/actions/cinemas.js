@@ -1,4 +1,4 @@
-import { GET_CINEMAS, GET_CINEMA } from '../types';
+import { GET_CINEMAS, GET_CINEMA } from '@/store/types';
 import { setAlert } from './alert';
 
 export const uploadCinemaImage = (id, image) => async dispatch => {

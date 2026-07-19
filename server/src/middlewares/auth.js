@@ -1,38 +1,43 @@
-const jwt = require('jsonwebtoken');
-const User = require('../models/user');
+import jwt from 'jsonwebtoken';
+import User from '../models/user.js';
 
-const simple = async (req, res, next) => {
+const auth = {};
+
+auth.simple = async (req, res, next) => {
   try {
     const token = req.header('Authorization').replace('Bearer ', '');
-    const decoded = jwt.verify(token, 'mySecret');
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
     const user = await User.findOne({
       _id: decoded._id,
-      'tokens.token': token,
+      'tokens.token': token
     });
     if (!user) throw new Error();
-    req.token = token;
     req.user = user;
+    req.token = token;
     next();
   } catch (e) {
     res.status(401).send({ error: 'Please authenticate.' });
   }
 };
 
-const enhance = async (req, res, next) => {
+auth.enhance = async (req, res, next) => {
   try {
     const token = req.header('Authorization').replace('Bearer ', '');
-    const decoded = jwt.verify(token, 'mySecret');
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
     const user = await User.findOne({
       _id: decoded._id,
-      'tokens.token': token,
+      'tokens.token': token
     });
-    if (!user || user.role !== 'superadmin') throw new Error();
-    req.token = token;
+    if (!user) throw new Error();
     req.user = user;
+    req.token = token;
+    if (user.role !== 'admin' && user.role !== 'superadmin') {
+      return res.status(401).send({ error: 'You are not authorized to access this page.' });
+    }
     next();
   } catch (e) {
     res.status(401).send({ error: 'Please authenticate.' });
   }
 };
 
-module.exports = { simple, enhance };
+export default auth;

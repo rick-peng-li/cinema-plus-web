@@ -1,4 +1,4 @@
-import { GET_CINEMAS, GET_CINEMA } from '../types';
+import { GET_CINEMAS, GET_CINEMA } from '@/store/types';
 
 const initialState = {
   cinemas: [],

@@ -1,11 +1,13 @@
-const QRCode = require('qrcode');
+import QRCode from 'qrcode';
 
-const generateQR = async text => {
+const generateQR = async (data) => {
   try {
-    return await QRCode.toDataURL(text);
-  } catch (err) {
-    return console.error(err);
+    const code = await QRCode.toDataURL(data);
+    return code;
+  } catch (e) {
+    console.error(e);
+    throw e;
   }
 };
 
-module.exports = generateQR;
+export default generateQR;

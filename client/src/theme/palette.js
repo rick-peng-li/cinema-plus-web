@@ -1,4 +1,4 @@
-import { red, blue, blueGrey, yellow, green } from '@material-ui/core/colors';
+import { red, blue, blueGrey, yellow, green } from '@mui/material/colors';
 const white = '#FFF';
 const black = '#000';
 

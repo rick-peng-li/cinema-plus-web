@@ -1,12 +1,11 @@
-const express = require('express');
-const auth = require('../middlewares/auth');
-const Reservation = require('../models/reservation');
-const userModeling = require('../utils/userModeling');
-const generateQR = require('../utils/generateQRCode');
+import express from 'express';
+import auth from '../middlewares/auth.js';
+import Reservation from '../models/reservation.js';
+import userModeling from '../utils/userModeling.js';
+import generateQR from '../utils/generateQRCode.js';
 
-const router = new express.Router();
+const router = express.Router();
 
-// Create a reservation
 router.post('/reservations', auth.simple, async (req, res) => {
   const reservation = new Reservation(req.body);
 
@@ -20,7 +19,6 @@ router.post('/reservations', auth.simple, async (req, res) => {
   }
 });
 
-// Get all reservations
 router.get('/reservations', auth.simple, async (req, res) => {
   try {
     const reservations = await Reservation.find({});
@@ -30,7 +28,6 @@ router.get('/reservations', auth.simple, async (req, res) => {
   }
 });
 
-// Get reservation by id
 router.get('/reservations/:id', async (req, res) => {
   const _id = req.params.id;
   try {
@@ -41,7 +38,6 @@ router.get('/reservations/:id', async (req, res) => {
   }
 });
 
-// Get reservation checkin by id
 router.get('/reservations/checkin/:id', async (req, res) => {
   const _id = req.params.id;
   try {
@@ -54,7 +50,6 @@ router.get('/reservations/checkin/:id', async (req, res) => {
   }
 });
 
-// Update reservation by id
 router.patch('/reservations/:id', auth.enhance, async (req, res) => {
   const _id = req.params.id;
   const updates = Object.keys(req.body);
@@ -82,7 +77,6 @@ router.patch('/reservations/:id', auth.enhance, async (req, res) => {
   }
 });
 
-// Delete reservation by id
 router.delete('/reservations/:id', auth.enhance, async (req, res) => {
   const _id = req.params.id;
   try {
@@ -93,7 +87,6 @@ router.delete('/reservations/:id', auth.enhance, async (req, res) => {
   }
 });
 
-// User modeling get suggested seats
 router.get('/reservations/usermodeling/:username', async (req, res) => {
   const { username } = req.params;
   try {
@@ -104,4 +97,4 @@ router.get('/reservations/usermodeling/:username', async (req, res) => {
   }
 });
 
-module.exports = router;
+export default router;

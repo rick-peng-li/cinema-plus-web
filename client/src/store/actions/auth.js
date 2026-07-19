@@ -6,9 +6,9 @@ import {
   LOGIN_SUCCESS,
   LOGIN_FAIL,
   LOGOUT
-} from '../types';
+} from '@/store/types';
 import { setAlert } from './alert';
-import { setAuthHeaders, setUser, removeUser, isLoggedIn } from '../../utils';
+import { setAuthHeaders, setUser, removeUser, isLoggedIn } from '@/utils';
 
 export const uploadImage = (id, image) => async dispatch => {
   try {
