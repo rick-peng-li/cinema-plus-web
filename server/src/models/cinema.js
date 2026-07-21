@@ -19,7 +19,7 @@ const cinemaSchema = new mongoose.Schema({
     trim: true
   },
   seats: {
-    type: Number,
+    type: Array,
     required: true
   },
   seatsAvailable: {

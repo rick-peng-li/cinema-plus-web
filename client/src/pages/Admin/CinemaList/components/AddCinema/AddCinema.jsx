@@ -1,7 +1,6 @@
-import React, { Component } from 'react';
-import { connect } from 'react-redux';
+import React, { useState, useEffect } from 'react';
+import { useDispatch } from 'react-redux';
 import classNames from 'classnames';
-import PropTypes from 'prop-types';
 import { withStyles } from '@mui/styles';
 import { Button, TextField, Typography } from '@mui/material';
 import styles from './styles';
@@ -14,8 +13,10 @@ import {
 } from '@/store/actions';
 import { FileUpload } from '@/components';
 
-class AddCinema extends Component {
-  state = {
+const AddCinema = ({ classes, className, editCinema }) => {
+  const dispatch = useDispatch();
+  
+  const [formState, setFormState] = useState({
     _id: '',
     name: '',
     image: null,
@@ -24,28 +25,20 @@ class AddCinema extends Component {
     seatsAvailable: '',
     seats: [],
     notification: {}
-  };
+  });
 
-  componentDidMount() {
-    if (this.props.editCinema) {
-      const { image, ...rest } = this.props.editCinema;
-      this.setState({ ...rest });
+  useEffect(() => {
+    if (editCinema) {
+      const { image, ...rest } = editCinema;
+      setFormState(prev => ({ ...prev, ...rest }));
     }
-  }
+  }, [editCinema]);
 
-  handleFieldChange = (field, value) => {
-    const newState = { ...this.state };
-    newState[field] = value;
-    this.setState(newState);
+  const handleFieldChange = (field, value) => {
+    setFormState(prev => ({ ...prev, [field]: value }));
   };
 
-  onSubmitAction = async type => {
-    const {
-      getCinemas,
-      createCinemas,
-      updateCinemas,
-      removeCinemas
-    } = this.props;
+  const onSubmitAction = async type => {
     const {
       _id,
       name,
@@ -54,40 +47,40 @@ class AddCinema extends Component {
       city,
       seatsAvailable,
       seats
-    } = this.state;
+    } = formState;
     const cinema = { name, ticketPrice, city, seatsAvailable, seats };
     let notification = {};
     type === 'create'
-      ? (notification = await createCinemas(image, cinema))
+      ? (notification = await dispatch(createCinemas(image, cinema)))
       : type === 'update'
-      ? (notification = await updateCinemas(image, cinema, _id))
-      : (notification = await removeCinemas(_id));
-    this.setState({ notification });
-    if (notification && notification.status === 'success') getCinemas();
+      ? (notification = await dispatch(updateCinemas(image, cinema, _id)))
+      : (notification = await dispatch(removeCinemas(_id)));
+    setFormState(prev => ({ ...prev, notification }));
+    if (notification && notification.status === 'success') dispatch(getCinemas());
   };
 
-  handleSeatsChange = (index, value) => {
+  const handleSeatsChange = (index, value) => {
     if (value > 10) return;
-    const { seats } = this.state;
-    seats[index] = Array.from({ length: value }, () => 0);
-    this.setState({
-      seats
+    setFormState(prev => {
+      const seats = [...prev.seats];
+      seats[index] = Array.from({ length: value }, () => 0);
+      return { ...prev, seats };
     });
   };
 
-  onAddSeatRow = () => {
-    this.setState(prevState => ({
-      seats: [...prevState.seats, []]
+  const onAddSeatRow = () => {
+    setFormState(prev => ({
+      ...prev,
+      seats: [...prev.seats, []]
     }));
   };
 
-  renderSeatFields = () => {
-    const { seats } = this.state;
-    const { classes } = this.props;
+  const renderSeatFields = () => {
+    const { seats } = formState;
     return (
       <>
         <div className={classes.field}>
-          <Button onClick={() => this.onAddSeatRow()}>
+          <Button onClick={onAddSeatRow}>
             <Add /> add Seats
           </Button>
         </div>
@@ -111,7 +104,7 @@ class AddCinema extends Component {
                   max: 10
                 }}
                 onChange={event =>
-                  this.handleSeatsChange(index, event.target.value)
+                  handleSeatsChange(index, event.target.value)
                 }
               />
             </div>
@@ -120,150 +113,122 @@ class AddCinema extends Component {
     );
   };
 
-  render() {
-    const { classes, className } = this.props;
-    const {
-      name,
-      image,
-      ticketPrice,
-      city,
-      seatsAvailable,
-      notification
-    } = this.state;
+  const rootClassName = classNames(classes.root, className);
+  const mainTitle = editCinema ? 'Edit Cinema' : 'Add Cinema';
+  const submitButton = editCinema
+    ? 'Update Cinema'
+    : 'Save Details';
+  const submitAction = editCinema
+    ? () => onSubmitAction('update')
+    : () => onSubmitAction('create');
 
-    const rootClassName = classNames(classes.root, className);
-    const mainTitle = this.props.editCinema ? 'Edit Cinema' : 'Add Cinema';
-    const submitButton = this.props.editCinema
-      ? 'Update Cinema'
-      : 'Save Details';
-    const submitAction = this.props.editCinema
-      ? () => this.onSubmitAction('update')
-      : () => this.onSubmitAction('create');
+  return (
+    <div className={rootClassName}>
+      <Typography variant="h4" className={classes.title}>
+        {mainTitle}
+      </Typography>
+      <form autoComplete="off" noValidate>
+        <div className={classes.field}>
+          <TextField
+            className={classes.textField}
+            helperText="Please specify the cinema name"
+            label="Name"
+            margin="dense"
+            required
+            value={formState.name}
+            variant="outlined"
+            onChange={event =>
+              handleFieldChange('name', event.target.value)
+            }
+          />
 
-    return (
-      <div className={rootClassName}>
-        <Typography variant="h4" className={classes.title}>
-          {mainTitle}
-        </Typography>
-        <form autoComplete="off" noValidate>
-          <div className={classes.field}>
-            <TextField
-              className={classes.textField}
-              helperText="Please specify the cinema name"
-              label="Name"
-              margin="dense"
-              required
-              value={name}
-              variant="outlined"
-              onChange={event =>
-                this.handleFieldChange('name', event.target.value)
-              }
-            />
+          <TextField
+            fullWidth
+            className={classes.textField}
+            label="City"
+            margin="dense"
+            required
+            variant="outlined"
+            value={formState.city}
+            onChange={event =>
+              handleFieldChange('city', event.target.value)
+            }
+          />
+        </div>
+        <div className={classes.field}>
+          <FileUpload
+            className={classes.textField}
+            file={formState.image}
+            onUpload={event => {
+              const file = event.target.files[0];
+              handleFieldChange('image', file);
+            }}
+          />
+        </div>
 
-            <TextField
-              fullWidth
-              className={classes.textField}
-              label="City"
-              margin="dense"
-              required
-              variant="outlined"
-              value={city}
-              onChange={event =>
-                this.handleFieldChange('city', event.target.value)
-              }
-            />
-          </div>
-          <div className={classes.field}>
-            <FileUpload
-              className={classes.textField}
-              file={image}
-              onUpload={event => {
-                const file = event.target.files[0];
-                this.handleFieldChange('image', file);
-              }}
-            />
-          </div>
+        <div className={classes.field}>
+          <TextField
+            className={classes.textField}
+            label="Ticket Price"
+            margin="dense"
+            type="number"
+            value={formState.ticketPrice}
+            variant="outlined"
+            onChange={event =>
+              handleFieldChange('ticketPrice', event.target.value)
+            }
+          />
+          <TextField
+            className={classes.textField}
+            label="Seats Available"
+            margin="dense"
+            required
+            value={formState.seatsAvailable}
+            variant="outlined"
+            onChange={event =>
+              handleFieldChange('seatsAvailable', event.target.value)
+            }
+          />
+        </div>
+        {renderSeatFields()}
+      </form>
 
-          <div className={classes.field}>
-            <TextField
-              className={classes.textField}
-              label="Ticket Price"
-              margin="dense"
-              type="number"
-              value={ticketPrice}
-              variant="outlined"
-              onChange={event =>
-                this.handleFieldChange('ticketPrice', event.target.value)
-              }
-            />
-            <TextField
-              className={classes.textField}
-              label="Seats Available"
-              margin="dense"
-              required
-              value={seatsAvailable}
-              variant="outlined"
-              onChange={event =>
-                this.handleFieldChange('seatsAvailable', event.target.value)
-              }
-            />
-          </div>
-          {this.renderSeatFields()}
-        </form>
-
+      <Button
+        className={classes.buttonFooter}
+        color="primary"
+        variant="contained"
+        onClick={submitAction}>
+        {submitButton}
+      </Button>
+      {editCinema && (
         <Button
+          color="secondary"
           className={classes.buttonFooter}
-          color="primary"
           variant="contained"
-          onClick={submitAction}>
-          {submitButton}
+          onClick={() => onSubmitAction('remove')}>
+          Delete Cinema
         </Button>
-        {this.props.editCinema && (
-          <Button
-            color="secondary"
-            className={classes.buttonFooter}
-            variant="contained"
-            onClick={() => this.onSubmitAction('remove')}>
-            Delete Cinema
-          </Button>
-        )}
+      )}
 
-        {notification && notification.status ? (
-          notification.status === 'success' ? (
-            <Typography
-              className={classes.infoMessage}
-              color="primary"
-              variant="caption">
-              {notification.message}
-            </Typography>
-          ) : (
-            <Typography
-              className={classes.infoMessage}
-              color="error"
-              variant="caption">
-              {notification.message}
-            </Typography>
-          )
-        ) : null}
-      </div>
-    );
-  }
-}
-
-AddCinema.propTypes = {
-  className: PropTypes.string,
-  classes: PropTypes.object.isRequired
+      {formState.notification && formState.notification.status ? (
+        formState.notification.status === 'success' ? (
+          <Typography
+            className={classes.infoMessage}
+            color="primary"
+            variant="caption">
+            {formState.notification.message}
+          </Typography>
+        ) : (
+          <Typography
+            className={classes.infoMessage}
+            color="error"
+            variant="caption">
+            {formState.notification.message}
+          </Typography>
+        )
+      ) : null}
+    </div>
+  );
 };
 
-const mapStateToProps = null;
-const mapDispatchToProps = {
-  getCinemas,
-  createCinemas,
-  updateCinemas,
-  removeCinemas
-};
-
-export default connect(
-  mapStateToProps,
-  mapDispatchToProps
-)(withStyles(styles)(AddCinema));
+export default withStyles(styles)(AddCinema);

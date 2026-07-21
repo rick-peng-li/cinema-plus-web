@@ -3,8 +3,9 @@ export default theme => ({
     position: 'relative',
     height: props => (props.height ? props.height : '100%'),
     width: '100%',
-    color: theme.palette.common.white,
-    backgroundColor: theme.palette.background.dark
+    color: theme.palette.text.primary,
+    backgroundColor: theme.palette.background.paper,
+    overflow: 'hidden'
   },
   blurBackground: {
     position: 'absolute',
@@ -12,9 +13,11 @@ export default theme => ({
     zIndex: 1,
     height: '100%',
     right: 0,
-    backgroundSize: 'cover',
+    backgroundSize: 'contain',
     backgroundRepeat: 'no-repeat',
-    width: '100%'
+    backgroundPosition: 'center right',
+    width: '65%',
+    backgroundColor: theme.palette.background.paper
   },
   infoSection: {
     position: 'relative',
@@ -25,7 +28,7 @@ export default theme => ({
     height: '100%',
     backgroundBlendMode: 'multiply',
     background:
-      'linear-gradient(to right, rgba(0,0,0,.9) 25%, transparent 100%)',
+      'linear-gradient(to right, rgba(255,255,255,.95) 50%, rgba(255,255,255,.8) 70%, transparent 100%)',
     zIndex: 2
   },
   movieHeader: {
@@ -36,18 +39,21 @@ export default theme => ({
   tag: {
     padding: theme.spacing(0.3, 3),
     marginRight: theme.spacing(1),
-    border: '1px solid rgba(255,255,255,0.9)',
-    borderRadius: 25
+    border: `1px solid ${theme.palette.border}`,
+    borderRadius: 25,
+    backgroundColor: theme.palette.primary.light,
+    color: theme.palette.primary.main
   },
   movieTitle: {
     maxWidth: '60%',
     fontSize: '32px',
     lineHeight: 1.2,
     fontWeight: 400,
-    textTransform: 'capitalize'
+    textTransform: 'capitalize',
+    color: theme.palette.text.primary
   },
   director: {
-    color: '#9ac7fa',
+    color: theme.palette.primary.main,
     fontWeight: '500',
     fontSize: '16px',
     marginTop: theme.spacing(1)
@@ -57,15 +63,16 @@ export default theme => ({
     display: 'inline-block',
     marginTop: theme.spacing(2),
     padding: theme.spacing(1),
-    border: '1px solid rgba(255,255,255,0.13)'
+    border: `1px solid ${theme.palette.border}`,
+    backgroundColor: theme.palette.background.default
   },
   genre: {
     display: 'inline-block',
-    color: '#cee4fd',
+    color: theme.palette.text.secondary,
     marginLeft: theme.spacing(2)
   },
   descriptionText: {
-    color: '#cfd6e1',
+    color: theme.palette.text.secondary,
     padding: theme.spacing(2, 0),
     maxWidth: '60%'
   },
@@ -78,11 +85,11 @@ export default theme => ({
   icons: {
     display: 'inline-block',
     cursor: 'pointer',
-    color: 'rgba(255, 255, 255, 0.4)',
+    color: theme.palette.text.secondary,
     margin: theme.spacing(0, 1),
     transition: 'all 0.3s',
     '&:hover': {
-      color: 'rgba(255, 255, 255, 0.8)',
+      color: theme.palette.text.primary,
       transform: 'scale(1.25)',
       transition: 'all 0.3s',
       transitionDelay: '0.15s'
@@ -93,14 +100,18 @@ export default theme => ({
     width: 200,
     height: 70,
     borderRadius: 0,
-    zIndex: 2
+    zIndex: 2,
+    backgroundColor: theme.palette.primary.main
   },
-  learnMore: { color: theme.palette.common.white },
+  learnMore: { 
+    color: theme.palette.common.white,
+    backgroundColor: theme.palette.secondary.main
+  },
   buttonIcon: { marginLeft: theme.spacing(2) },
   [theme.breakpoints.down('sm')]: {
     infoSection: {
       background:
-        'linear-gradient(to right, rgba(0,0,0,.9) 70%, transparent 100%)'
+        'linear-gradient(to right, rgba(255,255,255,.95) 70%, transparent 100%)'
     },
     movieHeader: { maxWidth: '90%' },
     movieTitle: {

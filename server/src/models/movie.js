@@ -25,8 +25,9 @@ const movieSchema = new mongoose.Schema({
     trim: true
   },
   cast: {
-    type: [String],
-    required: true
+    type: String,
+    required: true,
+    trim: true
   },
   description: {
     type: String,

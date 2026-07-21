@@ -6,7 +6,7 @@ import { List as ListIcon, Apps as AppsIcon } from '@mui/icons-material';
 import styles from './styles';
 
 const DisplayMode = props => {
-  const { classes, className, mode, onChange } = props;
+  const { classes, className = '', mode = 'grid', onChange = () => {} } = props;
 
   const rootClassName = classNames(classes.root, className);
 
@@ -40,9 +40,6 @@ DisplayMode.propTypes = {
   onChange: PropTypes.func
 };
 
-DisplayMode.defaultProps = {
-  mode: 'grid',
-  onChange: () => {}
-};
+
 
 export default withStyles(styles)(DisplayMode);

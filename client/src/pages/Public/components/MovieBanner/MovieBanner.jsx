@@ -17,10 +17,10 @@ const useStyles = makeStyles(styles);
 
 const StyledRating = withStyles({
   iconFilled: {
-    color: '#fff'
+    color: '#f59e0b'
   },
   iconEmpty: {
-    color: '#fff'
+    color: '#d1d5db'
   }
 })(Rating);
 
@@ -87,7 +87,7 @@ function MovieBanner(props) {
       />
       <div className={classes.movieActions}>
         {fullDescription ? (
-          <Link to={`booking/${movie._id}`} style={{ textDecoration: 'none' }}>
+          <Link to={`/movie/booking/${movie._id}`} style={{ textDecoration: 'none' }}>
             <Button variant="contained" className={classes.button}>
               Buy Tickets
               <ArrowRightAlt className={classes.buttonIcon} />

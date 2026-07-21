@@ -39,7 +39,7 @@ router.post('/cinemas/photo/:id', upload('cinemas').single('file'), async (req, 
 
 router.get('/cinemas', async (req, res) => {
   try {
-    const cinemas = await Cinema.find({});
+    const cinemas = await Cinema.find({}).sort({ _id: -1 });
     res.send(cinemas);
   } catch (e) {
     res.status(400).send(e);

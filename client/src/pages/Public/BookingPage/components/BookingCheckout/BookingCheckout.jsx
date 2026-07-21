@@ -6,13 +6,13 @@ const useStyles = makeStyles(theme => ({
   bannerTitle: {
     fontSize: theme.spacing(1.4),
     textTransform: 'uppercase',
-    color: 'rgb(93, 93, 97)',
+    color: theme.palette.text.secondary,
     marginBottom: theme.spacing(1)
   },
   bannerContent: {
     fontSize: theme.spacing(2),
     textTransform: 'capitalize',
-    color: theme.palette.common.white
+    color: theme.palette.text.primary
   },
   [theme.breakpoints.down('sm')]: {
     hideOnSmall: {
@@ -32,7 +32,7 @@ export default function BookingCheckout(props) {
   } = props;
 
   return (
-    <Box marginTop={2} bgcolor="rgb(18, 20, 24)">
+    <Box marginTop={2} bgcolor={theme => theme.palette.background.paper} border={`1px solid ${theme => theme.palette.border}`}>
       <Grid container>
         <Grid item xs={8} md={10}>
           <Grid container spacing={3} style={{ padding: 20 }}>
@@ -57,7 +57,7 @@ export default function BookingCheckout(props) {
             <Grid item>
               <Typography className={classes.bannerTitle}>Price</Typography>
               <Typography className={classes.bannerContent}>
-                {ticketPrice * selectedSeats} &euro;
+                {ticketPrice * selectedSeats} €
               </Typography>
             </Grid>
           </Grid>
@@ -67,15 +67,17 @@ export default function BookingCheckout(props) {
           xs={4}
           md={2}
           style={{
-            color: 'rgb(120, 205, 4)',
-            background: 'black',
-            display: 'flex'
+            background: '#0767DB',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center'
           }}>
           <Button
             color="inherit"
             fullWidth
             disabled={seatsAvailable <= 0}
-            onClick={() => onBookSeats()}>
+            onClick={() => onBookSeats()}
+            style={{ color: 'white', fontWeight: 'bold' }}>
             Checkout
           </Button>
         </Grid>

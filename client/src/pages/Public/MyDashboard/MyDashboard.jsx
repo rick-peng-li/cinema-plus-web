@@ -1,100 +1,103 @@
-import React, { useEffect } from 'react';
-import { connect } from 'react-redux';
-import { Grid, Typography, Container } from '@mui/material';
+import React, { useState, useEffect } from 'react';
+import { useSelector, useDispatch } from 'react-redux';
+import { Container, Tabs, Tab, Typography, Box } from '@mui/material';
 import { makeStyles } from '@mui/styles';
 import { getMovies, getReservations, getCinemas } from '@/store/actions';
-import { MyReservationTable } from './components';
-import Account from '@/pages/Admin/Account';
+import { Profile, Orders, Settings } from './components';
 
 const useStyles = makeStyles(theme => ({
-  title: {
-    fontSize: '3rem',
-    lineHeight: '3rem',
-    textAlign: 'center',
-    textTransform: 'capitalize',
-    marginTop: theme.spacing(15),
-    marginBottom: theme.spacing(3)
+  root: {
+    padding: theme.spacing(4)
   },
-  [theme.breakpoints.down('sm')]: {
-    fullWidth: { width: '100%' }
+  tabs: {
+    borderBottom: `1px solid ${theme.palette?.border || '#DFE3E8'}`,
+    marginBottom: theme.spacing(4)
+  },
+  tab: {
+    fontSize: '1rem',
+    fontWeight: 500,
+    color: theme.palette?.text?.secondary || '#6B7280',
+    '&.Mui-selected': {
+      color: theme.palette?.primary?.main || '#0767DB',
+      fontWeight: 600
+    }
+  },
+  greeting: {
+    marginBottom: theme.spacing(4),
+    color: theme.palette?.text?.primary || '#1E293B'
   }
 }));
 
-function MyDashboard(props) {
-  const {
-    user,
-    reservations,
-    movies,
-    cinemas,
-    getMovies,
-    getReservations,
-    getCinemas
-  } = props;
+function MyDashboard() {
+  const classes = useStyles();
+  const dispatch = useDispatch();
+  const [activeTab, setActiveTab] = useState(0);
+  
+  const user = useSelector(state => state.authState?.user);
+  const reservations = useSelector(state => state.reservationState?.reservations || []);
+  const movies = useSelector(state => state.movieState?.movies || []);
+  const cinemas = useSelector(state => state.cinemaState?.cinemas || []);
 
   useEffect(() => {
-    getMovies();
-    getReservations();
-    getCinemas();
-  }, [getMovies, getReservations, getCinemas]);
+    dispatch(getMovies());
+    dispatch(getReservations());
+    dispatch(getCinemas());
+  }, [dispatch]);
 
-  const classes = useStyles(props);
+  const handleTabChange = (event, newValue) => {
+    setActiveTab(newValue);
+  };
 
   const myReservations = reservations.filter(
-    reservation => reservation.username === user.username
+    reservation => reservation.username === user?.username
   );
 
-  console.log(myReservations);
-
   return (
-    <Container>
-      <Grid container spacing={2}>
-        {!!myReservations.length && (
-          <>
-            <Grid item xs={12}>
-              <Typography
-                className={classes.title}
-                variant="h2"
-                color="inherit">
-                My Reservations
-              </Typography>
-            </Grid>
-            <Grid item xs={12}>
-              <MyReservationTable
-                reservations={myReservations}
-                movies={movies}
-                cinemas={cinemas}
-              />
-            </Grid>
-          </>
-        )}
-        <Grid item xs={12}>
-          <Typography className={classes.title} variant="h2" color="inherit">
-            My Account
-          </Typography>
-        </Grid>
-        <Grid item xs={12}>
-          <Account />
-        </Grid>
-      </Grid>
+    <Container maxWidth="lg">
+      <div className={classes.root}>
+        <Typography variant="h4" className={classes.greeting}>
+          Welcome back, {user?.name || 'Guest'}!
+        </Typography>
+        
+        <Tabs
+          className={classes.tabs}
+          value={activeTab}
+          onChange={handleTabChange}
+          variant="fullWidth">
+          <Tab
+            className={classes.tab}
+            label="Personal Information"
+            icon={<span style={{ marginRight: 8 }}>👤</span>}
+            iconPosition="start"
+          />
+          <Tab
+            className={classes.tab}
+            label="My Orders"
+            icon={<span style={{ marginRight: 8 }}>🎟️</span>}
+            iconPosition="start"
+          />
+          <Tab
+            className={classes.tab}
+            label="Settings"
+            icon={<span style={{ marginRight: 8 }}>⚙️</span>}
+            iconPosition="start"
+          />
+        </Tabs>
+        
+        <Box>
+          {activeTab === 0 && <Profile />}
+          {activeTab === 1 && (
+            <Orders
+              reservations={myReservations}
+              movies={movies}
+              cinemas={cinemas}
+            />
+          )}
+          {activeTab === 2 && <Settings />}
+        </Box>
+      </div>
     </Container>
   );
 }
 
-const mapStateToProps = ({
-  authState,
-  movieState,
-  reservationState,
-  cinemaState
-}) => ({
-  user: authState.user,
-  movies: movieState.movies,
-  reservations: reservationState.reservations,
-  cinemas: cinemaState.cinemas
-});
-
-const mapDispatchToProps = { getMovies, getReservations, getCinemas };
-
-export default connect(
-  mapStateToProps,
-  mapDispatchToProps
-)(MyDashboard);
+export default MyDashboard;

@@ -17,6 +17,8 @@ export default function UserPopover(props) {
   const open = Boolean(anchorEl);
   const id = open ? 'simple-popover' : undefined;
 
+  const isAnchorValid = anchorEl && document.body.contains(anchorEl);
+
   return (
     <>
       <IconButton aria-describedby={id} onClick={handleClick}>
@@ -24,8 +26,8 @@ export default function UserPopover(props) {
       </IconButton>
       <Popover
         id={id}
-        open={open}
-        anchorEl={anchorEl}
+        open={open && isAnchorValid}
+        anchorEl={isAnchorValid ? anchorEl : null}
         onClose={handleClose}
         anchorOrigin={{
           vertical: 'bottom',
@@ -34,7 +36,8 @@ export default function UserPopover(props) {
         transformOrigin={{
           vertical: 'top',
           horizontal: 'center'
-        }}>
+        }}
+        disableRestoreFocus>
         {props.children}
       </Popover>
     </>

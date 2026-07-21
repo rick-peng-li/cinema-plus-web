@@ -12,11 +12,14 @@ export default theme => ({
     transform: 'translate3d(0,0,0)',
     backfaceVisibility: 'hidden',
     zIndex: 999,
-    transition: 'all 300ms ease-in'
+    transition: 'all 300ms ease-in',
+    backgroundColor: 'rgba(255, 255, 255, 0.95)',
+    boxShadow: '0 2px 8px rgba(0, 0, 0, 0.08)'
   },
   navbarColor: {
-    background: theme.palette.background.dark,
-    transition: 'all 200ms ease-out'
+    background: 'rgba(255, 255, 255, 0.98)',
+    transition: 'all 200ms ease-out',
+    boxShadow: '0 4px 16px rgba(0, 0, 0, 0.1)'
   },
   logoLink: {
     display: 'inline-block',
@@ -33,7 +36,8 @@ export default theme => ({
     width: 'auto',
     fontSize: '2rem',
     letterSpacing: '1px',
-    color: theme.palette.common.white
+    color: theme.palette.primary.main,
+    fontWeight: 700
   },
   navLinks: {
     marginLeft: 'auto',
@@ -41,7 +45,7 @@ export default theme => ({
   },
   navLink: {
     position: 'relative',
-    color: theme.palette.common.white,
+    color: theme.palette.text.primary,
     padding: '0 .5rem',
     margin: '0 1rem',
     fontSize: '1.1rem',
@@ -57,13 +61,16 @@ export default theme => ({
       width: '100%',
       opacity: 0,
       height: 0,
-      backgroundColor: 'rgba(255,255,255,0.5)',
+      backgroundColor: theme.palette.primary.main,
       transition: 'all 200ms linear',
       zIndex: 1
     },
+    '&:hover': {
+      color: theme.palette.primary.main
+    },
     '&:hover:after': {
       opacity: 1,
-      height: '9px'
+      height: '3px'
     }
   },
   navAccount: { marginLeft: 'auto', marginRight: theme.spacing(3) },
@@ -83,7 +90,7 @@ export default theme => ({
     height: '2px',
     width: '30px',
     display: 'block',
-    backgroundColor: theme.palette.common.white,
+    backgroundColor: theme.palette.text.primary,
     marginBottom: '7px',
     transition: ' transform .2s ease, background-color .5s ease'
   },
@@ -111,13 +118,13 @@ export default theme => ({
       position: 'fixed',
       width: '100vw',
       height: '100vh',
-      background: 'rgba(255, 255, 255, 0.1)',
+      background: 'rgba(255, 255, 255, 0.98)',
       zIndex: '-1',
       transition: 'transform cubic-bezier(0.77, 0, 0.175, 1) 0.8s',
       transform: 'translateX(0%) translateY(-100%)'
     },
     '&:before': {
-      background: theme.palette.common.black,
+      background: theme.palette.background.default,
       transitionDelay: '0s'
     },
     '&:after': {
@@ -140,7 +147,7 @@ export default theme => ({
     },
     '& $navContent $currentPageShadow': {
       transitionDelay: '.5s',
-      opacity: 0.03,
+      opacity: 0.05,
       marginTop: '0'
     },
     '& $navContent $innerNavListItem': {
@@ -166,7 +173,7 @@ export default theme => ({
     fontSize: '10rem',
     fontWeight: 800,
     marginTop: '25px',
-    color: '#fff',
+    color: theme.palette.text.primary,
     opacity: 0,
     transition: 'all 300ms linear'
   },
@@ -189,7 +196,7 @@ export default theme => ({
   },
   innerNavLink: {
     position: 'relative',
-    color: theme.palette.common.white,
+    color: theme.palette.text.primary,
     padding: '0 .5rem',
     margin: '0 1rem',
     fontSize: '2rem',
@@ -206,9 +213,12 @@ export default theme => ({
       opacity: 0,
       height: 0,
       marginTop: '3px',
-      backgroundColor: 'rgba(255,255,255,0.5)',
+      backgroundColor: theme.palette.primary.main,
       transition: 'all 200ms linear',
       zIndex: 1
+    },
+    '&:hover': {
+      color: theme.palette.primary.main
     },
     '&:hover:after': {
       opacity: 1,

@@ -44,7 +44,7 @@ router.get(
 
 router.get('/movies', async (req, res) => {
   try {
-    const movies = await Movie.find({});
+    const movies = await Movie.find({}).sort({ _id: -1 });
     res.send(movies);
   } catch (e) {
     res.status(400).send(e);

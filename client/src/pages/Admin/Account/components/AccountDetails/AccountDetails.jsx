@@ -1,4 +1,4 @@
-import React, { Component } from 'react';
+import React, { useState, useEffect } from 'react';
 import classNames from 'classnames';
 import PropTypes from 'prop-types';
 import { withStyles } from '@mui/styles';
@@ -11,31 +11,28 @@ import {
   PortletFooter
 } from '@/components';
 
-// Component styles
 import styles from './styles';
 
-class Account extends Component {
-  state = {
+const AccountDetails = ({ classes, className, user, file, uploadImage }) => {
+  const [formState, setFormState] = useState({
     name: '',
     email: '',
     phone: '',
     password: ''
+  });
+
+  useEffect(() => {
+    const { name, email, phone } = user;
+    setFormState({ name, email, phone, password: '' });
+  }, [user]);
+
+  const handleFieldChange = (field, value) => {
+    setFormState(prev => ({ ...prev, [field]: value }));
   };
 
-  componentDidMount() {
-    const { name, email, phone } = this.props.user;
-    this.setState({ name, email, phone });
-  }
-
-  handleFieldChange = (field, value) => {
-    const newState = { ...this.state };
-    newState[field] = value;
-    this.setState(newState);
-  };
-
-  onUpdateUser = async () => {
+  const onUpdateUser = async () => {
     try {
-      const { name, email, phone, password } = this.state;
+      const { name, email, phone, password } = formState;
       const token = localStorage.getItem('jwtToken');
       let body = { name, email, phone };
       if (password) body = { ...body, password };
@@ -49,98 +46,95 @@ class Account extends Component {
         body: JSON.stringify(body)
       });
       if (response.ok) {
-        const user = await response.json();
-        if (this.props.file) this.props.uploadImage(user._id, this.props.file);
+        const userData = await response.json();
+        if (file) uploadImage(userData._id, file);
       }
     } catch (error) {
       console.log(error);
     }
   };
 
-  render() {
-    const { classes, className } = this.props;
-    const { name, phone, email, password } = this.state;
+  const rootClassName = classNames(classes.root, className);
 
-    const rootClassName = classNames(classes.root, className);
-
-    return (
-      <Portlet className={rootClassName}>
-        <PortletHeader>
-          <PortletLabel
-            subtitle="The information can be edited"
-            title="Profile"
-          />
-        </PortletHeader>
-        <PortletContent noPadding>
-          <form autoComplete="off" noValidate>
-            <div className={classes.field}>
-              <TextField
-                className={classes.textField}
-                helperText="Please specify the first name"
-                label="FUll Name"
-                margin="dense"
-                required
-                value={name}
-                variant="outlined"
-                onChange={event =>
-                  this.handleFieldChange('name', event.target.value)
-                }
-              />
-              <TextField
-                className={classes.textField}
-                label="Email Address"
-                margin="dense"
-                required
-                value={email}
-                variant="outlined"
-                onChange={event =>
-                  this.handleFieldChange('email', event.target.value)
-                }
-              />
-            </div>
-            <div className={classes.field}>
-              <TextField
-                className={classes.textField}
-                label="Phone Number"
-                margin="dense"
-                type="number"
-                value={phone}
-                variant="outlined"
-                onChange={event =>
-                  this.handleFieldChange('phone', event.target.value)
-                }
-              />
-              <TextField
-                className={classes.textField}
-                label="Password"
-                margin="dense"
-                type="password"
-                value={password}
-                variant="outlined"
-                onChange={event =>
-                  this.handleFieldChange('password', event.target.value)
-                }
-              />
-            </div>
-          </form>
-        </PortletContent>
-        <PortletFooter className={classes.portletFooter}>
-          <Button
-            color="primary"
-            variant="contained"
-            onClick={this.onUpdateUser}>
-            Save details
-          </Button>
-        </PortletFooter>
-      </Portlet>
-    );
-  }
-}
-
-Account.propTypes = {
-  className: PropTypes.string,
-  classes: PropTypes.object.isRequired,
-  user: PropTypes.object.isRequired
+  return (
+    <Portlet className={rootClassName}>
+      <PortletHeader>
+        <PortletLabel
+          subtitle="The information can be edited"
+          title="Profile"
+        />
+      </PortletHeader>
+      <PortletContent noPadding>
+        <form autoComplete="off" noValidate>
+          <div className={classes.field}>
+            <TextField
+              className={classes.textField}
+              helperText="Please specify the first name"
+              label="FUll Name"
+              margin="dense"
+              required
+              value={formState.name}
+              variant="outlined"
+              onChange={event =>
+                handleFieldChange('name', event.target.value)
+              }
+            />
+            <TextField
+              className={classes.textField}
+              label="Email Address"
+              margin="dense"
+              required
+              value={formState.email}
+              variant="outlined"
+              onChange={event =>
+                handleFieldChange('email', event.target.value)
+              }
+            />
+          </div>
+          <div className={classes.field}>
+            <TextField
+              className={classes.textField}
+              label="Phone Number"
+              margin="dense"
+              type="number"
+              value={formState.phone}
+              variant="outlined"
+              onChange={event =>
+                handleFieldChange('phone', event.target.value)
+              }
+            />
+            <TextField
+              className={classes.textField}
+              label="Password"
+              margin="dense"
+              type="password"
+              value={formState.password}
+              variant="outlined"
+              onChange={event =>
+                handleFieldChange('password', event.target.value)
+              }
+            />
+          </div>
+        </form>
+      </PortletContent>
+      <PortletFooter className={classes.portletFooter}>
+        <Button
+          color="primary"
+          variant="contained"
+          onClick={onUpdateUser}>
+          Save details
+        </Button>
+      </PortletFooter>
+    </Portlet>
+  );
 };
 
-export default withStyles(styles)(Account);
+AccountDetails.propTypes = {
+  className: PropTypes.string,
+  classes: PropTypes.object.isRequired,
+  user: PropTypes.object.isRequired,
+  file: PropTypes.object,
+  uploadImage: PropTypes.func
+};
+
+export default withStyles(styles)(AccountDetails);

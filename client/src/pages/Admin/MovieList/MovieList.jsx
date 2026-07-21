@@ -1,27 +1,53 @@
-import React, { Component } from 'react';
-import PropTypes from 'prop-types';
-import { connect } from 'react-redux';
+import React, { useState, useEffect } from 'react';
+import { useSelector, useDispatch } from 'react-redux';
 import { withStyles } from '@mui/styles';
-import { CircularProgress, Grid } from '@mui/material';
+import { CircularProgress, Grid, Dialog, DialogTitle, DialogContent, DialogActions, Button, Typography } from '@mui/material';
 import { MovieToolbar, MovieCard } from './components';
 import { ResponsiveDialog } from '@/components';
 import styles from './styles';
 import AddMovie from './components/AddMovie/AddMovie';
-import { getMovies, onSelectMovie } from '@/store/actions';
+import ViewMovie from './components/ViewMovie/ViewMovie';
+import { getMovies, onSelectMovie, removeMovie } from '@/store/actions';
 import { match } from '@/utils';
 
-class MovieList extends Component {
-  state = { search: '' };
-  componentDidMount() {
-    const { movies, getMovies } = this.props;
-    if (!movies.length) getMovies();
-  }
+const MovieList = ({ classes }) => {
+  const dispatch = useDispatch();
+  const [search, setSearch] = useState('');
+  const [viewMovie, setViewMovie] = useState(null);
+  const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
+  const [movieToDelete, setMovieToDelete] = useState(null);
+  
+  const movies = useSelector(state => state.movieState?.movies || []);
+  const selectedMovie = useSelector(state => state.movieState?.selectedMovie);
 
-  renderMovies() {
-    const { classes } = this.props;
-    const movies = match(this.state.search, this.props.movies, 'title');
+  useEffect(() => {
+    if (!movies.length) dispatch(getMovies());
+  }, [movies.length, dispatch]);
 
-    if (!movies.length) {
+  const handleEdit = (movie) => {
+    dispatch(onSelectMovie(movie));
+  };
+
+  const handleDelete = (movieId) => {
+    setMovieToDelete(movieId);
+    setOpenDeleteDialog(true);
+  };
+
+  const confirmDelete = async () => {
+    await dispatch(removeMovie(movieToDelete));
+    dispatch(getMovies());
+    setOpenDeleteDialog(false);
+    setMovieToDelete(null);
+  };
+
+  const handleView = (movie) => {
+    setViewMovie(movie);
+  };
+
+  const renderMovies = () => {
+    const filteredMovies = match(search, movies, 'title');
+
+    if (!filteredMovies.length) {
       return (
         <div className={classes.progressWrapper}>
           <CircularProgress />
@@ -30,56 +56,63 @@ class MovieList extends Component {
     }
     return (
       <Grid container spacing={3}>
-        {movies.map(movie => (
+        {filteredMovies.map(movie => (
           <Grid
             item
             key={movie._id}
             lg={4}
             md={6}
-            xs={12}
-            onClick={() => this.props.onSelectMovie(movie)}>
-            <MovieCard movie={movie} />
+            xs={12}>
+            <MovieCard 
+              movie={movie} 
+              onEdit={handleEdit}
+              onDelete={handleDelete}
+              onView={handleView}
+            />
           </Grid>
         ))}
       </Grid>
     );
-  }
+  };
 
-  render() {
-    const { classes, selectedMovie } = this.props;
-    return (
-      <div className={classes.root}>
-        <MovieToolbar
-          search={this.state.search}
-          onChangeSearch={e => this.setState({ search: e.target.value })}
-        />
-        <div className={classes.content}>{this.renderMovies()}</div>
-        <ResponsiveDialog
-          id="Edit-movie"
-          open={Boolean(selectedMovie)}
-          handleClose={() => this.props.onSelectMovie(null)}>
-          <AddMovie edit={selectedMovie} />
-        </ResponsiveDialog>
-      </div>
-    );
-  }
-}
-
-MovieList.propTypes = {
-  classes: PropTypes.object.isRequired
+  return (
+    <div className={classes.root}>
+      <MovieToolbar
+        search={search}
+        onChangeSearch={e => setSearch(e.target.value)}
+      />
+      <div className={classes.content}>{renderMovies()}</div>
+      <ResponsiveDialog
+        id="Edit-movie"
+        open={Boolean(selectedMovie)}
+        handleClose={() => dispatch(onSelectMovie(null))}>
+        <AddMovie edit={selectedMovie} />
+      </ResponsiveDialog>
+      <ResponsiveDialog
+        id="View-movie"
+        open={Boolean(viewMovie)}
+        handleClose={() => setViewMovie(null)}>
+        <ViewMovie movie={viewMovie} />
+      </ResponsiveDialog>
+      <Dialog
+        open={openDeleteDialog}
+        onClose={() => { setOpenDeleteDialog(false); setMovieToDelete(null); }}
+        aria-labelledby="delete-dialog-title">
+        <DialogTitle id="delete-dialog-title">Confirm Delete</DialogTitle>
+        <DialogContent>
+          <Typography variant="body1">Are you sure you want to delete this movie?</Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => { setOpenDeleteDialog(false); setMovieToDelete(null); }} color="primary">
+            Cancel
+          </Button>
+          <Button onClick={confirmDelete} color="error">
+            Delete
+          </Button>
+        </DialogActions>
+      </Dialog>
+    </div>
+  );
 };
 
-const mapStateToProps = ({ movieState }) => ({
-  movies: movieState.movies,
-  latestMovies: movieState.latestMovies,
-  comingSoon: movieState.comingSoon,
-  nowShowing: movieState.nowShowing,
-  selectedMovie: movieState.selectedMovie
-});
-
-const mapDispatchToProps = { getMovies, onSelectMovie };
-
-export default connect(
-  mapStateToProps,
-  mapDispatchToProps
-)(withStyles(styles)(MovieList));
+export default withStyles(styles)(MovieList);

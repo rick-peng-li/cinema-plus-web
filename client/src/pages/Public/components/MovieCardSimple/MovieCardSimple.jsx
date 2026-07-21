@@ -11,16 +11,23 @@ import CardMedia from '@mui/material/CardMedia';
 const useStyles = makeStyles(theme => ({
   card: {
     maxWidth: 400,
-    backgroundColor: 'transparent',
-    borderRadius: 0,
-    color: theme.palette.common.white,
-    boxShadow: 'unset'
+    backgroundColor: theme.palette.common.white,
+    borderRadius: theme.spacing(1),
+    color: theme.palette.text.primary,
+    boxShadow: '0 4px 12px rgba(0, 0, 0, 0.08)',
+    transition: 'transform 0.2s, boxShadow 0.2s',
+    '&:hover': {
+      transform: 'translateY(-4px)',
+      boxShadow: '0 8px 24px rgba(0, 0, 0, 0.12)'
+    }
   },
   media: {
-    height: 300
+    height: 300,
+    borderRadius: `${theme.spacing(1)} ${theme.spacing(1)} 0 0`
   },
   h5: {
-    textTransform: 'capitalize'
+    textTransform: 'capitalize',
+    fontWeight: 600
   }
 }));
 

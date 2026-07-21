@@ -1,28 +1,24 @@
 import React, { Fragment } from 'react';
-import { connect } from 'react-redux';
-import PropTypes from 'prop-types';
+import { useSelector } from 'react-redux';
 import CustomizedSnackbar from '@/components/CustomizedSnackbar/';
 
-const Alert = ({ alerts = [] }) => (
-  <Fragment>
-    {alerts.map((alert, index) => (
-      <CustomizedSnackbar
-        key={`custom-alert-${index}-${alert.id}`}
-        isOpen={true}
-        vertical="top"
-        horizontal="right"
-        variant={alert.alertType}
-        message={alert.msg}
-      />
-    ))}
-  </Fragment>
-);
-
-Alert.propTypes = {
-  alerts: PropTypes.array.isRequired
+const Alert = () => {
+  const alerts = useSelector(state => state.alertState?.alerts || []);
+  
+  return (
+    <Fragment>
+      {alerts.map((alert, index) => (
+        <CustomizedSnackbar
+          key={`custom-alert-${index}-${alert.id}`}
+          isOpen={true}
+          vertical="top"
+          horizontal="right"
+          variant={alert.alertType}
+          message={alert.msg}
+        />
+      ))}
+    </Fragment>
+  );
 };
 
-const mapStateToProps = state => ({
-  alerts: state.alertState.alerts
-});
-export default connect(mapStateToProps)(Alert);
+export default Alert;

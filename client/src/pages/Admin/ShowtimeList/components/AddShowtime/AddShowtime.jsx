@@ -1,7 +1,6 @@
-import React, { Component } from 'react';
+import React, { useState, useEffect } from 'react';
 import classNames from 'classnames';
-import PropTypes from 'prop-types';
-import { connect } from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
 import { Typography } from '@mui/material';
 import { withStyles } from '@mui/styles';
 import { Button, TextField, MenuItem } from '@mui/material';
@@ -12,25 +11,30 @@ import dayjs from 'dayjs';
 import styles from './styles';
 import { addShowtime, updateShowtime } from '@/store/actions';
 
-class AddShowtime extends Component {
-  state = {
+const AddShowtime = ({ classes, className, selectedShowtime }) => {
+  const dispatch = useDispatch();
+  
+  const nowShowing = useSelector(state => state.movieState?.nowShowing || []);
+  const cinemas = useSelector(state => state.cinemaState?.cinemas || []);
+
+  const [formState, setFormState] = useState({
     startAt: '',
-    startDate: null,
-    endDate: null,
+    startDate: dayjs(),
+    endDate: dayjs().add(7, 'days'),
     movieId: '',
     cinemaId: ''
-  };
+  });
 
-  componentDidMount() {
-    if (this.props.selectedShowtime) {
+  useEffect(() => {
+    if (selectedShowtime) {
       const {
         startAt,
         startDate,
         endDate,
         movieId,
         cinemaId
-      } = this.props.selectedShowtime;
-      this.setState({
+      } = selectedShowtime;
+      setFormState({
         startAt,
         startDate: dayjs(startDate),
         endDate: dayjs(endDate),
@@ -38,22 +42,14 @@ class AddShowtime extends Component {
         cinemaId
       });
     }
-  }
+  }, [selectedShowtime]);
 
-  handleChange = e => {
-    this.setState({
-      state: e.target.value
-    });
+  const handleFieldChange = (field, value) => {
+    setFormState(prev => ({ ...prev, [field]: value }));
   };
 
-  handleFieldChange = (field, value) => {
-    const newState = { ...this.state };
-    newState[field] = value;
-    this.setState(newState);
-  };
-
-  onAddShowtime = () => {
-    const { startAt, startDate, endDate, movieId, cinemaId } = this.state;
+  const onAddShowtime = () => {
+    const { startAt, startDate, endDate, movieId, cinemaId } = formState;
     const showtime = {
       startAt,
       startDate: startDate.toDate(),
@@ -61,11 +57,11 @@ class AddShowtime extends Component {
       movieId,
       cinemaId
     };
-    this.props.addShowtime(showtime);
+    dispatch(addShowtime(showtime));
   };
 
-  onUpdateShowtime = () => {
-    const { startAt, startDate, endDate, movieId, cinemaId } = this.state;
+  const onUpdateShowtime = () => {
+    const { startAt, startDate, endDate, movieId, cinemaId } = formState;
     const showtime = {
       startAt,
       startDate: startDate.toDate(),
@@ -73,162 +69,132 @@ class AddShowtime extends Component {
       movieId,
       cinemaId
     };
-    this.props.updateShowtime(showtime, this.props.selectedShowtime._id);
+    dispatch(updateShowtime(showtime, selectedShowtime._id));
   };
 
-  onFilterMinDate = () => {
-    const { nowShowing } = this.props;
-    const { movieId } = this.state;
-    const selectedMovie = nowShowing.find(movie => movie._id === movieId);
-    if (selectedMovie) return dayjs(selectedMovie.startDate);
-    return dayjs();
-  };
-
-  onFilterMaxDate = () => {
-    const { nowShowing } = this.props;
-    const { movieId } = this.state;
+  const onFilterMaxDate = () => {
+    const { movieId } = formState;
     const selectedMovie = nowShowing.find(movie => movie._id === movieId);
     if (selectedMovie) return dayjs(selectedMovie.endDate);
-    return false;
+    return null;
   };
 
-  render() {
-    const { nowShowing, cinemas, classes, className } = this.props;
-    const { startAt, startDate, endDate, movieId, cinemaId } = this.state;
+  const rootClassName = classNames(classes.root, className);
+  const title = selectedShowtime
+    ? 'Edit Showtime'
+    : 'Add Showtime';
+  const submitButton = selectedShowtime
+    ? 'Update Showtime'
+    : 'Save Details';
+  const submitAction = selectedShowtime
+    ? onUpdateShowtime
+    : onAddShowtime;
 
-    const rootClassName = classNames(classes.root, className);
-    const title = this.props.selectedShowtime
-      ? 'Edit Showtime'
-      : 'Add Showtime';
-    const submitButton = this.props.selectedShowtime
-      ? 'Update Showtime'
-      : 'Save Details';
-    const submitAction = this.props.selectedShowtime
-      ? () => this.onUpdateShowtime()
-      : () => this.onAddShowtime();
-
-    return (
-      <div className={rootClassName}>
-        <Typography variant="h4" className={classes.title}>
-          {title}
-        </Typography>
-        <form autoComplete="off" noValidate>
-          <div className={classes.field}>
-            <TextField
-              fullWidth
-              select
-              className={classes.textField}
-              helperText="Please specify the Time"
-              label="Time"
-              margin="dense"
-              required
-              value={startAt}
-              variant="outlined"
-              onChange={event =>
-                this.handleFieldChange('startAt', event.target.value)
-              }>
-              {['18:00', '19:00', '20:00', '21:00', ' 22:00', '23:00'].map(
-                time => (
-                  <MenuItem key={`time-${time}`} value={time}>
-                    {time}
-                  </MenuItem>
-                )
-              )}
-            </TextField>
-          </div>
-          <div className={classes.field}>
-            <TextField
-              fullWidth
-              select
-              className={classes.textField}
-              label="Movie"
-              margin="dense"
-              required
-              value={movieId}
-              variant="outlined"
-              onChange={event =>
-                this.handleFieldChange('movieId', event.target.value)
-              }>
-              {nowShowing.map(movie => (
-                <MenuItem key={movie._id} value={movie._id}>
-                  {movie.title}
+  return (
+    <div className={rootClassName}>
+      <Typography variant="h4" className={classes.title}>
+        {title}
+      </Typography>
+      <form autoComplete="off" noValidate>
+        <div className={classes.field}>
+          <TextField
+            fullWidth
+            select
+            className={classes.textField}
+            helperText="Please specify the Time"
+            label="Time"
+            margin="dense"
+            required
+            value={formState.startAt}
+            variant="outlined"
+            onChange={event =>
+              handleFieldChange('startAt', event.target.value)
+            }>
+            {['18:00', '19:00', '20:00', '21:00', ' 22:00', '23:00'].map(
+              time => (
+                <MenuItem key={`time-${time}`} value={time}>
+                  {time}
                 </MenuItem>
-              ))}
-            </TextField>
+              )
+            )}
+          </TextField>
+        </div>
+        <div className={classes.field}>
+          <TextField
+            fullWidth
+            select
+            className={classes.textField}
+            label="Movie"
+            margin="dense"
+            required
+            value={formState.movieId}
+            variant="outlined"
+            onChange={event =>
+              handleFieldChange('movieId', event.target.value)
+            }>
+            {nowShowing.map(movie => (
+              <MenuItem key={movie._id} value={movie._id}>
+                {movie.title}
+              </MenuItem>
+            ))}
+          </TextField>
 
-            <TextField
-              fullWidth
-              select
+          <TextField
+            fullWidth
+            select
+            className={classes.textField}
+            label="Cinema"
+            margin="dense"
+            required
+            value={formState.cinemaId}
+            variant="outlined"
+            onChange={event =>
+              handleFieldChange('cinemaId', event.target.value)
+            }>
+            {cinemas.map(cinema => (
+              <MenuItem key={cinema._id} value={cinema._id}>
+                {cinema.name}
+              </MenuItem>
+            ))}
+          </TextField>
+        </div>
+
+        <div className={classes.field}>
+          <LocalizationProvider dateAdapter={AdapterDayjs}>
+            <DatePicker
               className={classes.textField}
-              label="Cinema"
-              margin="dense"
-              required
-              value={cinemaId}
-              variant="outlined"
-              onChange={event =>
-                this.handleFieldChange('cinemaId', event.target.value)
-              }>
-              {cinemas.map(cinema => (
-                <MenuItem key={cinema._id} value={cinema._id}>
-                  {cinema.name}
-                </MenuItem>
-              ))}
-            </TextField>
-          </div>
+              inputVariant="outlined"
+              margin="normal"
+              label="Start Date"
+              minDate={dayjs()}
+              maxDate={onFilterMaxDate()}
+              value={formState.startDate}
+              onChange={date => handleFieldChange('startDate', date)}
+            />
 
-          <div className={classes.field}>
-            <LocalizationProvider dateAdapter={AdapterDayjs}>
-              <DatePicker
-                className={classes.textField}
-                inputVariant="outlined"
-                margin="normal"
-                label="Start Date"
-                minDate={dayjs()}
-                maxDate={this.onFilterMaxDate()}
-                value={startDate}
-                onChange={date => this.handleFieldChange('startDate', date)}
-              />
+            <DatePicker
+              className={classes.textField}
+              inputVariant="outlined"
+              margin="normal"
+              label="End Date"
+              minDate={formState.startDate}
+              maxDate={onFilterMaxDate()}
+              value={formState.endDate}
+              onChange={date => handleFieldChange('endDate', date)}
+            />
+          </LocalizationProvider>
+        </div>
+      </form>
 
-              <DatePicker
-                className={classes.textField}
-                inputVariant="outlined"
-                margin="normal"
-                label="End Date"
-                minDate={startDate}
-                maxDate={this.onFilterMaxDate()}
-                value={endDate}
-                onChange={date => this.handleFieldChange('endDate', date)}
-              />
-            </LocalizationProvider>
-          </div>
-        </form>
-
-        <Button
-          className={classes.buttonFooter}
-          color="primary"
-          variant="contained"
-          onClick={submitAction}>
-          {submitButton}
-        </Button>
-      </div>
-    );
-  }
-}
-
-AddShowtime.propTypes = {
-  className: PropTypes.string,
-  classes: PropTypes.object.isRequired
+      <Button
+        className={classes.buttonFooter}
+        color="primary"
+        variant="contained"
+        onClick={submitAction}>
+        {submitButton}
+      </Button>
+    </div>
+  );
 };
 
-const mapStateToProps = ({ movieState, cinemaState }) => ({
-  movies: movieState.movies,
-  nowShowing: movieState.nowShowing,
-  cinemas: cinemaState.cinemas
-});
-
-const mapDispatchToProps = { addShowtime, updateShowtime };
-
-export default connect(
-  mapStateToProps,
-  mapDispatchToProps
-)(withStyles(styles)(AddShowtime));
+export default withStyles(styles)(AddShowtime);

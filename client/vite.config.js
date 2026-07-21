@@ -16,6 +16,30 @@ export default defineConfig({
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/api/, ''),
       },
+      '/movies': {
+        target: 'http://localhost:8080',
+        changeOrigin: true,
+      },
+      '/cinemas': {
+        target: 'http://localhost:8080',
+        changeOrigin: true,
+      },
+      '/showtimes': {
+        target: 'http://localhost:8080',
+        changeOrigin: true,
+      },
+      '/reservations': {
+        target: 'http://localhost:8080',
+        changeOrigin: true,
+      },
+      '/users': {
+        target: 'http://localhost:8080',
+        changeOrigin: true,
+      },
+      '/invitations': {
+        target: 'http://localhost:8080',
+        changeOrigin: true,
+      },
     },
   },
 })

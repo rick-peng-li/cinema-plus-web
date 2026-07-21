@@ -16,6 +16,14 @@ import LaptopMacIcon from '@mui/icons-material/LaptopMac';
 import PhoneIphoneIcon from '@mui/icons-material/PhoneIphone';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import TabletMacIcon from '@mui/icons-material/TabletMac';
+import {
+  Chart as ChartJS,
+  ArcElement,
+  Tooltip,
+  Legend
+} from 'chart.js';
+
+ChartJS.register(ArcElement, Tooltip, Legend);
 
 const useStyles = makeStyles(theme => ({
   root: {
@@ -63,24 +71,26 @@ const UsersByDevice = props => {
   };
 
   const options = {
-    legend: {
-      display: false
-    },
     responsive: true,
     maintainAspectRatio: false,
     animation: false,
-    cutoutPercentage: 80,
+    cutout: '80%',
     layout: { padding: 0 },
-    tooltips: {
-      enabled: true,
-      mode: 'index',
-      intersect: false,
-      borderWidth: 1,
-      borderColor: theme.palette.divider,
-      backgroundColor: theme.palette.white,
-      titleFontColor: theme.palette.text.primary,
-      bodyFontColor: theme.palette.text.secondary,
-      footerFontColor: theme.palette.text.secondary
+    plugins: {
+      legend: {
+        display: false
+      },
+      tooltip: {
+        enabled: true,
+        mode: 'index',
+        intersect: false,
+        borderWidth: 1,
+        borderColor: theme.palette.divider,
+        backgroundColor: theme.palette.white,
+        titleColor: theme.palette.text.primary,
+        bodyColor: theme.palette.text.secondary,
+        footerColor: theme.palette.text.secondary
+      }
     }
   };
 
@@ -118,7 +128,7 @@ const UsersByDevice = props => {
       <Divider />
       <CardContent>
         <div className={classes.chartContainer}>
-          <Doughnut data={data} options={options} />
+          <Doughnut data={data} options={options} key="users-by-device-chart" />
         </div>
         <div className={classes.stats}>
           {devices.map(device => (

@@ -1,5 +1,5 @@
-import React, { Component } from 'react';
-import { connect } from 'react-redux';
+import React, { useEffect } from 'react';
+import { useSelector, useDispatch } from 'react-redux';
 import { Grid } from '@mui/material';
 import { withStyles } from '@mui/styles';
 import {
@@ -24,15 +24,22 @@ const styles = theme => ({
   }
 });
 
-class Dashboard extends Component {
-  componentDidMount() {
-    this.props.getUsers();
-    this.props.getCinemas();
-    this.props.getMovies();
-    this.props.getReservations();
-  }
+const Dashboard = ({ classes }) => {
+  const dispatch = useDispatch();
+  
+  const users = useSelector(state => state.userState?.users || []);
+  const cinemas = useSelector(state => state.cinemaState?.cinemas || []);
+  const movies = useSelector(state => state.movieState?.movies || []);
+  const reservations = useSelector(state => state.reservationState?.reservations || []);
 
-  getBestMovies = (reservations, movies, total = 5) => {
+  useEffect(() => {
+    dispatch(getUsers());
+    dispatch(getCinemas());
+    dispatch(getMovies());
+    dispatch(getReservations());
+  }, [dispatch]);
+
+  const getBestMovies = (reservations, movies, total = 5) => {
     const reservationCounter = reservations.map(reservation => ({
       movieId: reservation.movieId,
       count: reservations.filter(r => r.movieId === reservation.movieId).length
@@ -42,7 +49,7 @@ class Dashboard extends Component {
     const map = new Map();
     for (const item of reservationCounter) {
       if (!map.has(item.movieId)) {
-        map.set(item.movieId, true); // set any value to Map
+        map.set(item.movieId, true);
         result.push({
           movieId: item.movieId,
           count: item.count
@@ -58,56 +65,30 @@ class Dashboard extends Component {
       }));
   };
 
-  render() {
-    const { classes, users, cinemas, movies, reservations } = this.props;
-
-    return (
-      <div className={classes.root}>
-        <Grid container spacing={4}>
-          <Grid item lg={3} sm={6} xl={3} xs={12}>
-            <TotalUsers users={users.length} />
-          </Grid>
-          <Grid item lg={3} sm={6} xl={3} xs={12}>
-            <TotalCinemas cinemas={cinemas.length} />
-          </Grid>
-          <Grid item lg={3} sm={6} xl={3} xs={12}>
-            <TotalMovies movies={movies.length} />
-          </Grid>
-          <Grid item lg={3} sm={6} xl={3} xs={12}>
-            <TotalReservations reservations={reservations.length} />
-          </Grid>
-          <Grid item lg={8} md={12} xl={9} xs={12}>
-            <BestMovies
-              bestMovies={this.getBestMovies(reservations, movies, 5)}
-            />
-          </Grid>
-          <Grid item lg={4} md={6} xl={3} xs={12}>
-            <UsersByDevice />
-          </Grid>
+  return (
+    <div className={classes.root}>
+      <Grid container spacing={4}>
+        <Grid item lg={3} sm={6} xl={3} xs={12}>
+          <TotalUsers users={users.length} />
         </Grid>
-      </div>
-    );
-  }
-}
-
-const mapStateToProps = ({
-  userState,
-  cinemaState,
-  movieState,
-  reservationState
-}) => ({
-  users: userState.users,
-  cinemas: cinemaState.cinemas,
-  movies: movieState.movies,
-  reservations: reservationState.reservations
-});
-const mapDispatchToProps = {
-  getUsers,
-  getCinemas,
-  getMovies,
-  getReservations
+        <Grid item lg={3} sm={6} xl={3} xs={12}>
+          <TotalCinemas cinemas={cinemas.length} />
+        </Grid>
+        <Grid item lg={3} sm={6} xl={3} xs={12}>
+          <TotalMovies movies={movies.length} />
+        </Grid>
+        <Grid item lg={3} sm={6} xl={3} xs={12}>
+          <TotalReservations reservations={reservations.length} />
+        </Grid>
+        <Grid item lg={8} md={12} xl={9} xs={12}>
+          <BestMovies bestMovies={getBestMovies(reservations, movies, 5)} />
+        </Grid>
+        <Grid item lg={4} md={6} xl={3} xs={12}>
+          <UsersByDevice />
+        </Grid>
+      </Grid>
+    </div>
+  );
 };
-export default connect(
-  mapStateToProps,
-  mapDispatchToProps
-)(withStyles(styles)(Dashboard));
+
+export default withStyles(styles)(Dashboard);

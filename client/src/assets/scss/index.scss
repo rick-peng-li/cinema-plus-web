@@ -11,7 +11,7 @@ html {
 }
 
 body {
-  background: rgb(26, 26, 26);
+  background: #f8fafc;
   font-family: 'Montserrat', sans-serif;
   height: 100%;
 }
@@ -29,7 +29,6 @@ code {
     monospace;
 }
 
-/* Change Autocomplete styles in Chrome*/
 input:-webkit-autofill,
 input:-webkit-autofill:hover,
 input:-webkit-autofill:focus,
@@ -40,7 +39,7 @@ select:-webkit-autofill,
 select:-webkit-autofill:hover,
 select:-webkit-autofill:focus {
   border: 1px solid;
-  -webkit-text-fill-color: #fff;
-  -webkit-box-shadow: 0 0 0px 1000px #1a1a1a inset;
+  -webkit-text-fill-color: #1e293b;
+  -webkit-box-shadow: 0 0 0px 1000px #ffffff inset;
   transition: background-color 5000s ease-in-out 0s;
 }

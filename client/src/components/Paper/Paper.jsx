@@ -23,7 +23,7 @@ const styles = theme => {
 };
 
 const CustomPaper = props => {
-  const { classes, className, outlined, squared, children, ...rest } = props;
+  const { classes, className = '', outlined = true, squared = false, children = null, ...rest } = props;
 
   const rootClassName = classNames(
     {
@@ -50,10 +50,6 @@ CustomPaper.propTypes = {
   squared: PropTypes.bool
 };
 
-CustomPaper.defaultProps = {
-  squared: false,
-  outlined: true,
-  elevation: 0
-};
+
 
 export default withStyles(styles)(CustomPaper);

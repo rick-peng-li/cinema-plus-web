@@ -1,96 +1,127 @@
-import React, { Component } from 'react';
-import PropTypes from 'prop-types';
-import { connect } from 'react-redux';
-import { Typography } from '@mui/material';
+import React, { useEffect, useState } from 'react';
+import { useSelector, useDispatch } from 'react-redux';
+import { Typography, Dialog, DialogTitle, DialogContent, DialogActions, Button } from '@mui/material';
 import { withStyles } from '@mui/styles';
 import styles from './styles';
 import { AddShowtime, ShowtimesToolbar, ShowtimesTable } from './components';
+import ViewShowtime from './components/ViewShowtime/ViewShowtime';
 import {
   getShowtimes,
   toggleDialog,
   selectShowtime,
   selectAllShowtimes,
-  deleteShowtime
+  deleteShowtime,
+  getMovies,
+  getCinemas
 } from '@/store/actions';
 import { ResponsiveDialog } from '@/components';
 
-class ShowtimeList extends Component {
-  static propTypes = {
-    className: PropTypes.string,
-    classes: PropTypes.object.isRequired
+const ShowtimeList = ({ classes }) => {
+  const dispatch = useDispatch();
+  const [selectedShowtime, setSelectedShowtime] = useState(null);
+  const [viewShowtime, setViewShowtime] = useState(null);
+  const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
+  const [showtimeToDelete, setShowtimeToDelete] = useState(null);
+  
+  const showtimes = useSelector(state => state.showtimeState?.showtimes || []);
+  const selectedShowtimes = useSelector(state => state.showtimeState?.selectedShowtimes || []);
+  const openDialog = useSelector(state => state.showtimeState?.openDialog);
+  const movies = useSelector(state => state.movieState?.movies || []);
+  const cinemas = useSelector(state => state.cinemaState?.cinemas || []);
+
+  useEffect(() => {
+    dispatch(getShowtimes());
+    dispatch(getMovies());
+    dispatch(getCinemas());
+  }, [dispatch]);
+
+  const handleDeleteShowtime = () => {
+    setShowtimeToDelete(selectedShowtimes);
+    setOpenDeleteDialog(true);
   };
 
-  componentDidMount() {
-    const { showtimes, getShowtimes } = this.props;
-    if (!showtimes.length) getShowtimes();
-  }
-
-  handleDeleteShowtime = () => {
-    const { selectedShowtimes, deleteShowtime } = this.props;
-    selectedShowtimes.forEach(element => deleteShowtime(element));
+  const confirmBatchDelete = async () => {
+    for (const id of showtimeToDelete) {
+      await dispatch(deleteShowtime(id));
+    }
+    dispatch(getShowtimes());
+    setOpenDeleteDialog(false);
+    setShowtimeToDelete(null);
   };
 
-  render() {
-    const {
-      classes,
-      showtimes,
-      selectedShowtimes,
-      openDialog,
-      toggleDialog,
-      selectShowtime,
-      selectAllShowtimes
-    } = this.props;
+  const handleEdit = (showtime) => {
+    setSelectedShowtime(showtime);
+    dispatch(toggleDialog());
+  };
 
-    return (
-      <div className={classes.root}>
-        <ShowtimesToolbar
-          showtimes={showtimes}
-          toggleDialog={toggleDialog}
-          selectedShowtimes={selectedShowtimes}
-          deleteShowtime={this.handleDeleteShowtime}
-        />
-        <div className={classes.content}>
-          {!showtimes.length ? (
-            <Typography variant="h6">There are no showtimes</Typography>
-          ) : (
-            <ShowtimesTable
-              onSelectShowtime={selectShowtime}
-              selectedShowtimes={selectedShowtimes}
-              selectAllShowtimes={selectAllShowtimes}
-              showtimes={showtimes}
-            />
-          )}
-        </div>
-        <ResponsiveDialog
-          id="Add-showtime"
-          open={openDialog}
-          handleClose={() => toggleDialog()}>
-          <AddShowtime
-            selectedShowtime={showtimes.find(
-              showtime => showtime._id === selectedShowtimes[0]
-            )}
+  const handleDelete = (showtimeId) => {
+    setShowtimeToDelete([showtimeId]);
+    setOpenDeleteDialog(true);
+  };
+
+  const handleView = (showtime) => {
+    setViewShowtime(showtime);
+  };
+
+  return (
+    <div className={classes.root}>
+      <ShowtimesToolbar
+        selectedShowtimes={selectedShowtimes}
+        toggleDialog={() => { setSelectedShowtime(null); dispatch(toggleDialog()); }}
+        deleteShowtime={handleDeleteShowtime}
+      />
+      <div className={classes.content}>
+        {!showtimes.length ? (
+          <Typography variant="h6">There are no showtimes</Typography>
+        ) : (
+          <ShowtimesTable
+            onSelectShowtime={showtime => dispatch(selectShowtime(showtime))}
+            selectedShowtimes={selectedShowtimes}
+            selectAllShowtimes={() => dispatch(selectAllShowtimes())}
+            showtimes={showtimes}
+            onEdit={handleEdit}
+            onDelete={handleDelete}
+            onView={handleView}
           />
-        </ResponsiveDialog>
+        )}
       </div>
-    );
-  }
-}
-
-const mapStateToProps = ({ showtimeState }) => ({
-  openDialog: showtimeState.openDialog,
-  showtimes: showtimeState.showtimes,
-  selectedShowtimes: showtimeState.selectedShowtimes
-});
-
-const mapDispatchToProps = {
-  getShowtimes,
-  toggleDialog,
-  selectShowtime,
-  selectAllShowtimes,
-  deleteShowtime
+      <ResponsiveDialog
+        id="Add-showtime"
+        open={openDialog}
+        handleClose={() => dispatch(toggleDialog())}>
+        <AddShowtime
+          selectedShowtime={selectedShowtime || showtimes.find(
+            showtime => showtime._id === selectedShowtimes[0]
+          )}
+        />
+      </ResponsiveDialog>
+      <ResponsiveDialog
+        id="View-showtime"
+        open={Boolean(viewShowtime)}
+        handleClose={() => setViewShowtime(null)}>
+        <ViewShowtime showtime={viewShowtime} />
+      </ResponsiveDialog>
+      <Dialog
+        open={openDeleteDialog}
+        onClose={() => { setOpenDeleteDialog(false); setShowtimeToDelete(null); }}
+        aria-labelledby="delete-dialog-title">
+        <DialogTitle id="delete-dialog-title">Confirm Delete</DialogTitle>
+        <DialogContent>
+          <Typography variant="body1">
+            Are you sure you want to delete {showtimeToDelete && showtimeToDelete.length > 1 ? 'these showtimes' : 'this showtime'}?
+          </Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => { setOpenDeleteDialog(false); setShowtimeToDelete(null); }} color="primary">
+            Cancel
+          </Button>
+          <Button onClick={confirmBatchDelete} color="error">
+            Delete
+          </Button>
+        </DialogActions>
+      </Dialog>
+    </div>
+  );
 };
 
-export default connect(
-  mapStateToProps,
-  mapDispatchToProps
-)(withStyles(styles)(ShowtimeList));
+export default withStyles(styles)(ShowtimeList);

@@ -1,7 +1,6 @@
-import React, { Fragment, Component } from 'react';
-import PropTypes from 'prop-types';
-import { connect } from 'react-redux';
-import { Box, Grid } from '@mui/material';
+import React, { useEffect } from 'react';
+import { useSelector, useDispatch } from 'react-redux';
+import { Box } from '@mui/material';
 import { withStyles } from '@mui/styles';
 import {
   getMovies,
@@ -12,92 +11,60 @@ import MovieCarousel from '@/pages/Public/components/MovieCarousel/MovieCarousel
 import MovieBanner from '@/pages/Public/components/MovieBanner/MovieBanner';
 import styles from './styles';
 
-class HomePage extends Component {
-  componentDidMount() {
-    const {
-      movies,
-      showtimes,
-      suggested,
-      getMovies,
-      getShowtimes,
-      getMovieSuggestion,
-      user
-    } = this.props;
-    if (!movies.length) getMovies();
-    if (!showtimes.length) getShowtimes();
+const HomePage = ({ classes }) => {
+  const dispatch = useDispatch();
+  
+  const movies = useSelector(state => state.movieState?.movies || []);
+  const randomMovie = useSelector(state => state.movieState?.randomMovie);
+  const comingSoon = useSelector(state => state.movieState?.comingSoon || []);
+  const nowShowing = useSelector(state => state.movieState?.nowShowing || []);
+  const showtimes = useSelector(state => state.showtimeState?.showtimes || []);
+  const suggested = useSelector(state => state.movieState?.suggested || []);
+  const user = useSelector(state => state.authState?.user);
+
+  useEffect(() => {
+    if (!movies.length) dispatch(getMovies());
+    if (!showtimes.length) dispatch(getShowtimes());
+    if (user && !suggested.length) {
+      dispatch(getMovieSuggestion(user.username));
+    }
+  }, []);
+
+  useEffect(() => {
     if (user) {
-      if (!suggested.length) getMovieSuggestion(user.username);
+      dispatch(getMovieSuggestion(user.username));
     }
-  }
+  }, [user, dispatch]);
 
-  componentDidUpdate(prevProps) {
-    if (this.props.user !== prevProps.user) {
-      this.props.user &&
-        this.props.getMovieSuggestion(this.props.user.username);
-    }
-  }
-
-  render() {
-    const {
-      classes,
-      randomMovie,
-      comingSoon,
-      nowShowing,
-      suggested
-    } = this.props;
-    return (
-      <Fragment>
-        <MovieBanner movie={randomMovie} height="85vh" />
-        <Box height={60} />
-        <MovieCarousel
-          carouselClass={classes.carousel}
-          title="Suggested for you"
-          movies={suggested}
-        />
-        <MovieCarousel
-          carouselClass={classes.carousel}
-          title="Now Showing"
-          to="/movie/category/nowShowing"
-          movies={nowShowing}
-        />
-        <MovieCarousel
-          carouselClass={classes.carousel}
-          title="Coming Soon"
-          to="/movie/category/comingSoon"
-          movies={comingSoon}
-        />
-        {false && (
-          <Grid container style={{ height: 500 }}>
-            <Grid item xs={7} style={{ background: '#131334' }}></Grid>
-            <Grid item xs={5} style={{ background: '#010025' }}></Grid>
-          </Grid>
-        )}
-      </Fragment>
-    );
-  }
-}
-
-HomePage.propTypes = {
-  className: PropTypes.string,
-  classes: PropTypes.object.isRequired,
-  movies: PropTypes.array.isRequired,
-  latestMovies: PropTypes.array.isRequired
+  return (
+    <>
+      <MovieBanner movie={randomMovie} height="1000px" />
+      <Box height={60} />
+      <MovieCarousel
+        carouselClass={classes.carousel}
+        title="Suggested for you"
+        movies={suggested}
+      />
+      <MovieCarousel
+        carouselClass={classes.carousel}
+        title="Now Showing"
+        to="/movie/category/nowShowing"
+        movies={nowShowing}
+      />
+      <MovieCarousel
+        carouselClass={classes.carousel}
+        title="Coming Soon"
+        to="/movie/category/comingSoon"
+        movies={comingSoon}
+      />
+      {false && (
+        <Box component="div" style={{ height: 500, display: 'flex' }}>
+          <Box flex={7} style={{ background: '#131334' }} />
+          <Box flex={5} style={{ background: '#010025' }} />
+        </Box>
+      )}
+    </>
+  );
 };
 
-const mapStateToProps = ({ movieState, showtimeState, authState }) => ({
-  movies: movieState.movies,
-  randomMovie: movieState.randomMovie,
-  latestMovies: movieState.latestMovies,
-  comingSoon: movieState.comingSoon,
-  nowShowing: movieState.nowShowing,
-  showtimes: showtimeState.showtimes,
-  suggested: movieState.suggested,
-  user: authState.user
-});
-
-const mapDispatchToProps = { getMovies, getShowtimes, getMovieSuggestion };
-
-export default connect(
-  mapStateToProps,
-  mapDispatchToProps
-)(withStyles(styles)(HomePage));
+export default withStyles(styles)(HomePage);

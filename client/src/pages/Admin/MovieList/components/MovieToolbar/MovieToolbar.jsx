@@ -1,70 +1,53 @@
-import React, { Component, Fragment } from 'react';
-
-// Externals
+import React, { useState } from 'react';
 import PropTypes from 'prop-types';
 import classNames from 'classnames';
-
-// Material helpers
 import { withStyles } from '@mui/styles';
-
-// Material components
 import { Button } from '@mui/material';
-
-// Shared components
 import { SearchInput, ResponsiveDialog } from '@/components';
-
-// Component styles
 import styles from './styles';
 import AddMovie from '@/pages/Admin/MovieList/components/AddMovie/AddMovie';
 
-class MovieToolbar extends Component {
-  state = {
-    openAddDialog: false
+const MovieToolbar = ({ classes, className, search, onChangeSearch }) => {
+  const [openAddDialog, setOpenAddDialog] = useState(false);
+
+  const OpenAddDialog = () => {
+    setOpenAddDialog(true);
   };
 
-  OpenAddDialog() {
-    this.setState({ openAddDialog: true });
-  }
+  const CloseAddDialog = () => {
+    setOpenAddDialog(false);
+  };
 
-  CloseAddDialog() {
-    this.setState({ openAddDialog: false });
-  }
+  const rootClassName = classNames(classes.root, className);
 
-  render() {
-    const { openAddDialog } = this.state;
-    const { classes, className, search, onChangeSearch } = this.props;
-
-    const rootClassName = classNames(classes.root, className);
-
-    return (
-      <Fragment>
-        <div className={rootClassName}>
-          <div className={classes.row}>
-            <SearchInput
-              className={classes.searchInput}
-              placeholder="Search movie"
-              value={search}
-              onChange={onChangeSearch}
-            />
-            <Button
-              onClick={() => this.OpenAddDialog()}
-              color="primary"
-              size="small"
-              variant="outlined">
-              Add
-            </Button>
-          </div>
+  return (
+    <>
+      <div className={rootClassName}>
+        <div className={classes.row}>
+          <SearchInput
+            className={classes.searchInput}
+            placeholder="Search movie"
+            value={search}
+            onChange={onChangeSearch}
+          />
+          <Button
+            onClick={OpenAddDialog}
+            color="primary"
+            size="small"
+            variant="outlined">
+            Add
+          </Button>
         </div>
-        <ResponsiveDialog
-          id="Add-movie"
-          open={openAddDialog}
-          handleClose={() => this.CloseAddDialog()}>
-          <AddMovie />
-        </ResponsiveDialog>
-      </Fragment>
-    );
-  }
-}
+      </div>
+      <ResponsiveDialog
+        id="Add-movie"
+        open={openAddDialog}
+        handleClose={CloseAddDialog}>
+        <AddMovie />
+      </ResponsiveDialog>
+    </>
+  );
+};
 
 MovieToolbar.propTypes = {
   className: PropTypes.string,

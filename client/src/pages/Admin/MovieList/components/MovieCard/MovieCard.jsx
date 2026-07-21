@@ -2,14 +2,15 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import classNames from 'classnames';
 import { makeStyles } from '@mui/styles';
-import { Typography } from '@mui/material';
-import { AccessTime as AccessTimeIcon } from '@mui/icons-material';
+import { Typography, IconButton } from '@mui/material';
+import { AccessTime as AccessTimeIcon, Edit as EditIcon, Delete as DeleteIcon, Info as InfoIcon } from '@mui/icons-material';
 import { Paper } from '@/components';
 
 const useStyles = makeStyles(theme => ({
   root: {
     maxWidth: '100%',
-    paddingBottom: theme.spacing(2)
+    paddingBottom: theme.spacing(2),
+    position: 'relative'
   },
   imageWrapper: {
     height: '200px',
@@ -53,16 +54,50 @@ const useStyles = makeStyles(theme => ({
   updateText: {
     marginLeft: theme.spacing(1),
     color: theme.palette.text.secondary
+  },
+  actions: {
+    position: 'absolute',
+    top: theme.spacing(1),
+    right: theme.spacing(1),
+    display: 'flex',
+    flexDirection: 'column',
+    gap: theme.spacing(0.5),
+    background: 'rgba(0, 0, 0, 0.5)',
+    padding: theme.spacing(1),
+    borderRadius: theme.spacing(1)
+  },
+  actionButton: {
+    color: theme.palette.common.white,
+    '&:hover': {
+      backgroundColor: 'rgba(255, 255, 255, 0.1)'
+    }
   }
 }));
 
 function MovieCard(props) {
   const classes = useStyles(props);
-  const { className, movie } = props;
+  const { className, movie, onEdit, onDelete, onView } = props;
 
   const rootClassName = classNames(classes.root, className);
   return (
     <Paper className={rootClassName}>
+      <div className={classes.actions}>
+        {onView && (
+          <IconButton className={classes.actionButton} onClick={(e) => { e.stopPropagation(); onView(movie); }}>
+            <InfoIcon fontSize="small" />
+          </IconButton>
+        )}
+        {onEdit && (
+          <IconButton className={classes.actionButton} onClick={(e) => { e.stopPropagation(); onEdit(movie); }}>
+            <EditIcon fontSize="small" />
+          </IconButton>
+        )}
+        {onDelete && (
+          <IconButton className={classes.actionButton} onClick={(e) => { e.stopPropagation(); onDelete(movie._id); }}>
+            <DeleteIcon fontSize="small" />
+          </IconButton>
+        )}
+      </div>
       <div className={classes.imageWrapper}>
         <img alt="movie" className={classes.image} src={movie.image} />
       </div>

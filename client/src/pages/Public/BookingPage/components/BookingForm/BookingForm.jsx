@@ -62,7 +62,7 @@ export default function BookingForm(props) {
               label="Start Date"
               minDate={dayjs(showtime.startDate)}
               maxDate={dayjs(showtime.endDate)}
-              value={dayjs(selectedDate)}
+              value={selectedDate ? dayjs(selectedDate) : dayjs(showtime.startDate)}
               onChange={date => onChangeDate(date.toDate())}
             />
           </LocalizationProvider>

@@ -1,67 +1,55 @@
-import React, { Component, Fragment } from 'react';
+import React, { useState } from 'react';
 import { withStyles } from '@mui/styles';
 import classnames from 'classnames';
 import PropTypes from 'prop-types';
 import { Drawer } from '@mui/material';
 import { Footer, Sidebar, Topbar } from './components';
 
-// Component styles
 import styles from './styles';
 
-class AdminLayout extends Component {
-  constructor(props) {
-    super(props);
-    this.state = {
-      isOpen: false
-    };
-  }
-  static defaultProps = {
-    isSidebarOpen: false
-  };
-  static propTypes = {
-    children: PropTypes.node,
-    isSidebarOpen: PropTypes.bool,
-    title: PropTypes.string
+const AdminLayout = ({ title = '', children = null, classes }) => {
+  const [isOpen, setIsOpen] = useState(true);
+
+  const handleToggleOpen = () => {
+    setIsOpen(prev => !prev);
   };
 
-  handleToggleOpen = () => {
-    this.setState(prevState => ({ isOpen: !prevState.isOpen }));
+  const handleClose = () => {
+    setIsOpen(false);
   };
 
-  handleClose = () => {
-    this.setState({ isOpen: false });
-  };
+  return (
+    <>
+      <Topbar
+        title={title}
+        ToolbarClasses={classes.topbar}
+        isSidebarOpen={isOpen}
+        onToggleSidebar={handleToggleOpen}
+      />
+      <Drawer
+        anchor="left"
+        classes={{ paper: classes.drawerPaper }}
+        open={isOpen}
+        onClose={handleClose}
+        variant="persistent">
+        <Sidebar className={classes.sidebar} />
+      </Drawer>
+      <main
+        className={classnames({
+          [classes.contentShift]: isOpen,
+          [classes.content]: true
+        })}>
+        {children}
+        <Footer />
+      </main>
+    </>
+  );
+};
 
-  render() {
-    const { isOpen } = this.state;
-    const { title, children, classes } = this.props;
-    return (
-      <Fragment>
-        <Topbar
-          title={title}
-          ToolbarClasses={classes.topbar}
-          isSidebarOpen={isOpen}
-          onToggleSidebar={this.handleToggleOpen}
-        />
-        <Drawer
-          anchor="left"
-          classes={{ paper: classes.drawerPaper }}
-          open={isOpen}
-          onClose={this.handleClose}
-          variant="persistent">
-          <Sidebar className={classes.sidebar} />
-        </Drawer>
-        <main
-          className={classnames({
-            [classes.contentShift]: isOpen,
-            [classes.content]: true
-          })}>
-          {children}
-          <Footer />
-        </main>
-      </Fragment>
-    );
-  }
-}
+AdminLayout.propTypes = {
+  children: PropTypes.node,
+  title: PropTypes.string,
+  classes: PropTypes.object.isRequired
+};
 
 export default withStyles(styles)(AdminLayout);

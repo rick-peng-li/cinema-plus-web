@@ -16,7 +16,10 @@ router.post('/showtimes', auth.enhance, async (req, res) => {
 
 router.get('/showtimes', async (req, res) => {
   try {
-    const showtimes = await Showtime.find({});
+    const showtimes = await Showtime.find({})
+      .sort({ _id: -1 })
+      .populate('movieId', 'title')
+      .populate('cinemaId', 'name');
     res.send(showtimes);
   } catch (e) {
     res.status(400).send(e);
@@ -26,7 +29,9 @@ router.get('/showtimes', async (req, res) => {
 router.get('/showtimes/:id', async (req, res) => {
   const _id = req.params.id;
   try {
-    const showtime = await Showtime.findById(_id);
+    const showtime = await Showtime.findById(_id)
+      .populate('movieId', 'title')
+      .populate('cinemaId', 'name');
     return !showtime ? res.sendStatus(404) : res.send(showtime);
   } catch (e) {
     res.status(400).send(e);

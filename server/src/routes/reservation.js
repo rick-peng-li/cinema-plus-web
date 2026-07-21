@@ -21,7 +21,7 @@ router.post('/reservations', auth.simple, async (req, res) => {
 
 router.get('/reservations', auth.simple, async (req, res) => {
   try {
-    const reservations = await Reservation.find({});
+    const reservations = await Reservation.find({}).sort({ _id: -1 });
     res.send(reservations);
   } catch (e) {
     res.status(400).send(e);

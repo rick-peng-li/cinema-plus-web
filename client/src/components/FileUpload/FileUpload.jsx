@@ -20,7 +20,7 @@ const styles = theme => ({
 });
 
 const FileUpload = props => {
-  const { classes, className, file, onUpload } = props;
+  const { classes, className = '', file = null, onUpload = () => {} } = props;
   const rootClassName = classNames(
     {
       [classes.root]: true
@@ -56,10 +56,6 @@ FileUpload.propTypes = {
   squared: PropTypes.bool
 };
 
-FileUpload.defaultProps = {
-  squared: false,
-  outlined: true,
-  elevation: 0
-};
+
 
 export default withStyles(styles)(FileUpload);

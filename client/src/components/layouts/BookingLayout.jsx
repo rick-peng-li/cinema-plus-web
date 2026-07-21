@@ -29,7 +29,7 @@ function BookingLayout({ movie, cinemas, showtimes }) {
   const { selectedCinema, selectedDate, selectedTime, selectedSeats } = useSelector(
     (state) => state.checkoutState
   )
-  const user = useSelector((state) => state.auth.user)
+  const user = useSelector((state) => state.authState?.user)
   const [seats, setSeats] = useState([])
 
   const cinemaShowtimes = showtimes.filter((s) => s.movieId === movie?._id)

@@ -23,7 +23,7 @@ export default (state = initialState, action) => {
     case REGISTER_SUCCESS:
     case LOGIN_SUCCESS:
       localStorage.setItem('jwtToken', payload.token);
-      return { ...state, ...payload, isAuthenticated: true, loading: false };
+      return { ...state, user: payload.user, token: payload.token, isAuthenticated: true, loading: false };
     case REGISTER_FAIL:
     case LOGIN_FAIL:
     case AUTH_ERROR:

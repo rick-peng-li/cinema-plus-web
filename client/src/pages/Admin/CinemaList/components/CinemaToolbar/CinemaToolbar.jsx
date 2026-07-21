@@ -1,4 +1,4 @@
-import React, { Component, Fragment } from 'react';
+import React, { useState } from 'react';
 import PropTypes from 'prop-types';
 import classNames from 'classnames';
 import { withStyles } from '@mui/styles';
@@ -7,54 +7,47 @@ import { SearchInput, ResponsiveDialog } from '@/components';
 import styles from './styles';
 import AddCinema from '@/pages/Admin/CinemaList/components/AddCinema/AddCinema';
 
-class CinemaToolbar extends Component {
-  state = {
-    openAddDialog: false
+const CinemaToolbar = ({ classes, className, search, onChangeSearch }) => {
+  const [openAddDialog, setOpenAddDialog] = useState(false);
+
+  const OpenAddDialog = () => {
+    setOpenAddDialog(true);
   };
 
-  OpenAddDialog() {
-    this.setState({ openAddDialog: true });
-  }
+  const CloseAddDialog = () => {
+    setOpenAddDialog(false);
+  };
 
-  CloseAddDialog() {
-    this.setState({ openAddDialog: false });
-  }
+  const rootClassName = classNames(classes.root, className);
 
-  render() {
-    const { openAddDialog } = this.state;
-    const { classes, className, search, onChangeSearch } = this.props;
-
-    const rootClassName = classNames(classes.root, className);
-
-    return (
-      <Fragment>
-        <div className={rootClassName}>
-          <div className={classes.row}>
-            <SearchInput
-              className={classes.searchInput}
-              placeholder="Search cinema"
-              value={search}
-              onChange={onChangeSearch}
-            />
-            <Button
-              onClick={() => this.OpenAddDialog()}
-              color="primary"
-              size="small"
-              variant="outlined">
-              Add
-            </Button>
-          </div>
+  return (
+    <>
+      <div className={rootClassName}>
+        <div className={classes.row}>
+          <SearchInput
+            className={classes.searchInput}
+            placeholder="Search cinema"
+            value={search}
+            onChange={onChangeSearch}
+          />
+          <Button
+            onClick={OpenAddDialog}
+            color="primary"
+            size="small"
+            variant="outlined">
+            Add
+          </Button>
         </div>
-        <ResponsiveDialog
-          id="Add-cinema"
-          open={openAddDialog}
-          handleClose={() => this.CloseAddDialog()}>
-          <AddCinema />
-        </ResponsiveDialog>
-      </Fragment>
-    );
-  }
-}
+      </div>
+      <ResponsiveDialog
+        id="Add-cinema"
+        open={openAddDialog}
+        handleClose={CloseAddDialog}>
+        <AddCinema />
+      </ResponsiveDialog>
+    </>
+  );
+};
 
 CinemaToolbar.propTypes = {
   className: PropTypes.string,

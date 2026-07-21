@@ -57,6 +57,7 @@ export const addReservation = reservation => async dispatch => {
     if (response.ok) {
       const { reservation, QRCode } = await response.json();
       dispatch(setAlert('Reservation Created', 'success', 5000));
+      dispatch(getReservations());
       return {
         status: 'success',
         message: 'Reservation Created',
@@ -67,7 +68,7 @@ export const addReservation = reservation => async dispatch => {
     dispatch(setAlert(error.message, 'error', 5000));
     return {
       status: 'error',
-      message: ' Reservation have not been created, try again.'
+      message: 'Reservation have not been created, try again.'
     };
   }
 };
@@ -86,13 +87,14 @@ export const updateReservation = (reservation, id) => async dispatch => {
     });
     if (response.ok) {
       dispatch(setAlert('Reservation Updated', 'success', 5000));
+      dispatch(getReservations());
       return { status: 'success', message: 'Reservation Updated' };
     }
   } catch (error) {
     dispatch(setAlert(error.message, 'error', 5000));
     return {
       status: 'error',
-      message: ' Reservation have not been updated, try again.'
+      message: 'Reservation have not been updated, try again.'
     };
   }
 };
@@ -110,13 +112,14 @@ export const removeReservation = id => async dispatch => {
     });
     if (response.ok) {
       dispatch(setAlert('Reservation Deleted', 'success', 5000));
+      dispatch(getReservations());
       return { status: 'success', message: 'Reservation Removed' };
     }
   } catch (error) {
     dispatch(setAlert(error.message, 'error', 5000));
     return {
       status: 'error',
-      message: ' Reservation have not been deleted, try again.'
+      message: 'Reservation have not been deleted, try again.'
     };
   }
 };
@@ -134,6 +137,7 @@ export const checkinReservation = id => async dispatch => {
     });
     if (response.ok) {
       dispatch(setAlert('Checkin Successful', 'success', 5000));
+      dispatch(getReservations());
       return { status: 'success', message: 'Checkin Successful' };
     }
   } catch (error) {

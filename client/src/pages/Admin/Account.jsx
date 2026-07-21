@@ -13,7 +13,7 @@ import {
 
 function Account() {
   const dispatch = useDispatch()
-  const user = useSelector((state) => state.auth.user)
+  const user = useSelector((state) => state.authState?.user)
   const [formData, setFormData] = useState({
     name: '',
     username: '',

@@ -7,7 +7,7 @@ import { Search as SearchIcon } from '@mui/icons-material';
 import styles from './styles';
 
 const SearchInput = props => {
-  const { classes, className, onChange, style, ...rest } = props;
+  const { classes, className = '', onChange = () => {}, style = {}, ...rest } = props;
 
   const rootClassName = classNames(classes.root, className);
 
@@ -31,8 +31,6 @@ SearchInput.propTypes = {
   style: PropTypes.object
 };
 
-SearchInput.defaultProps = {
-  onChange: () => {}
-};
+
 
 export default withStyles(styles)(SearchInput);

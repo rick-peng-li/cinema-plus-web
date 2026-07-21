@@ -97,13 +97,14 @@ export const updateCinemas = (image, cinema, id) => async dispatch => {
     if (response.ok) {
       dispatch(setAlert('Cinema Updated', 'success', 5000));
       if (image) dispatch(uploadCinemaImage(id, image));
+      dispatch(getCinemas());
       return { status: 'success', message: 'Cinema Updated' };
     }
   } catch (error) {
     dispatch(setAlert(error.message, 'error', 5000));
     return {
       status: 'error',
-      message: ' Cinema have not been updated, try again.'
+      message: 'Cinema have not been updated, try again.'
     };
   }
 };

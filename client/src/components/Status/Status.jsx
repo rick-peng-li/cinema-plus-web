@@ -43,7 +43,7 @@ const styles = theme => ({
 });
 
 const Status = props => {
-  const { classes, className, size, color, ...rest } = props;
+  const { classes, className = '', size = 'md', color = 'primary', ...rest } = props;
 
   const rootClassName = classNames(
     {
@@ -71,9 +71,6 @@ Status.propTypes = {
   size: PropTypes.oneOf(['sm', 'md', 'lg'])
 };
 
-Status.defaultProps = {
-  size: 'md',
-  color: 'default'
-};
+
 
 export default withStyles(styles)(Status);

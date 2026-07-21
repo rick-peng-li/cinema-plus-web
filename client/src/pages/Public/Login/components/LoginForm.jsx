@@ -1,10 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { connect } from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
 import { makeStyles } from '@mui/styles';
 import { Button, TextField, Typography } from '@mui/material';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { login } from '@/store/actions';
-import { history } from '@/utils';
 
 const useStyles = makeStyles(theme => ({
   form: {
@@ -12,14 +11,16 @@ const useStyles = makeStyles(theme => ({
     paddingRight: '100px',
     paddingBottom: '125px',
     flexBasis: '700px',
+    backgroundColor: theme.palette.common.white,
     [theme.breakpoints.down('sm')]: {
       paddingLeft: theme.spacing(2),
       paddingRight: theme.spacing(2)
     }
   },
   title: {
-    color: theme.palette.common.contrastText,
-    marginTop: theme.spacing(3)
+    color: theme.palette.text.primary,
+    marginTop: theme.spacing(3),
+    fontWeight: 700
   },
   fields: {
     marginTop: theme.spacing(2)
@@ -64,18 +65,23 @@ const useStyles = makeStyles(theme => ({
   }
 }));
 
-function LoginForm(props) {
-  const { isAuthenticated, user, redirect } = props;
+function LoginForm({ redirect }) {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
   const classes = useStyles();
+  
+  const isAuthenticated = useSelector(state => state.authState?.isAuthenticated);
+  const user = useSelector(state => state.authState?.user);
+  
   const [values, setValues] = useState({ username: '', password: '' });
 
   useEffect(() => {
     if (isAuthenticated && redirect) {
       if (user && user.role === 'superadmin')
-        return history.push('/admin/dashboard');
-      return history.push('/');
+        return navigate('/admin/dashboard');
+      return navigate('/');
     }
-  }, [isAuthenticated, user, redirect]);
+  }, [isAuthenticated, user, redirect, navigate]);
 
   const handleFieldChange = e =>
     setValues({
@@ -113,7 +119,7 @@ function LoginForm(props) {
       <Button
         className={classes.loginButton}
         color="primary"
-        onClick={() => props.login(values.username, values.password)}
+        onClick={() => dispatch(login(values.username, values.password))}
         size="large"
         variant="contained">
         Login now
@@ -128,8 +134,4 @@ function LoginForm(props) {
   );
 }
 
-const mapStateToProps = state => ({
-  isAuthenticated: state.authState.isAuthenticated,
-  user: state.authState.user
-});
-export default connect(mapStateToProps, { login })(LoginForm);
+export default LoginForm;

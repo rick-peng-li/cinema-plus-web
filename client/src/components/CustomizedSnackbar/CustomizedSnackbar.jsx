@@ -3,13 +3,13 @@ import PropTypes from 'prop-types';
 import Snackbar from '@mui/material/Snackbar';
 import SnackbarContentWrapper from '@/components/SnackbarContentWrapper';
 
-const CustomizedSnackbar = props => {
-  // const [open, setOpen] = React.useState(false);
-  const { isOpen, vertical, horizontal, variant, message } = props;
+const NoTransition = React.forwardRef((props, ref) => {
+  const { children } = props;
+  return React.cloneElement(children, { ref });
+});
 
-  // function handleClose(event) {
-  //   setOpen(false);
-  // }
+const CustomizedSnackbar = props => {
+  const { isOpen, vertical, horizontal, variant, message } = props;
 
   return (
     <Snackbar
@@ -18,10 +18,9 @@ const CustomizedSnackbar = props => {
         horizontal
       }}
       open={isOpen}
-      TransitionComponent={null}>
+      TransitionComponent={NoTransition}>
       <SnackbarContentWrapper
         style={{ color: '#fff' }}
-        // onClose={handleClose}
         variant={variant}
         message={message}
       />

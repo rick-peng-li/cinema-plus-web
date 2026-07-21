@@ -129,7 +129,7 @@ router.get('/users', auth.enhance, async (req, res) => {
       error: 'Only the god can see all the users!',
     });
   try {
-    const users = await User.find({});
+    const users = await User.find({}).sort({ _id: -1 });
     res.send(users);
   } catch (e) {
     res.status(400).send(e);
@@ -200,20 +200,38 @@ router.patch('/users/:id', auth.enhance, async (req, res) => {
   }
 });
 
+const roleHierarchy = {
+  superadmin: 3,
+  admin: 2,
+  user: 1
+};
+
 router.delete('/users/:id', auth.enhance, async (req, res) => {
-  if (req.user.role !== 'superadmin')
-    return res.status(400).send({
-      error: 'Only the god can delete the user!',
-    });
   const _id = req.params.id;
 
   try {
-    const user = await User.findByIdAndDelete(_id);
-    if (!user) return res.sendStatus(404);
+    const userToDelete = await User.findById(_id);
+    if (!userToDelete) return res.sendStatus(404);
 
+    if (userToDelete.role === 'superadmin') {
+      return res.status(403).send({
+        error: 'Super admin cannot be deleted!'
+      });
+    }
+
+    const currentUserRoleLevel = roleHierarchy[req.user.role];
+    const targetUserRoleLevel = roleHierarchy[userToDelete.role];
+
+    if (currentUserRoleLevel <= targetUserRoleLevel) {
+      return res.status(403).send({
+        error: 'You can only delete users with lower permissions!'
+      });
+    }
+
+    await User.findByIdAndDelete(_id);
     res.send({ message: 'User Deleted' });
   } catch (e) {
-    res.sendStatus(400);
+    res.status(400).send(e);
   }
 });
 

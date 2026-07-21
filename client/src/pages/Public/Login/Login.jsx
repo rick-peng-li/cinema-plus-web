@@ -1,9 +1,9 @@
-import React, { Component } from 'react';
+import React from 'react';
 import PropTypes from 'prop-types';
-import { Grid } from '@mui/material';
+import { Grid, IconButton } from '@mui/material';
 import { withStyles } from '@mui/styles';
-import { IconButton } from '@mui/material';
 import { ArrowBack as ArrowBackIcon } from '@mui/icons-material';
+import { useNavigate } from 'react-router-dom';
 import LoginForm from './components/LoginForm';
 
 const styles = theme => ({
@@ -55,42 +55,39 @@ const styles = theme => ({
   }
 });
 
-class Login extends Component {
-  handleBack = () => {
-    const { history } = this.props;
-    history.goBack();
+const Login = ({ classes }) => {
+  const navigate = useNavigate();
+
+  const handleBack = () => {
+    navigate(-1);
   };
 
-  render() {
-    const { classes } = this.props;
-    return (
-      <div className={classes.root}>
-        <Grid className={classes.grid} container>
-          <Grid className={classes.bgWrapper} item lg={5}>
-            <div className={classes.bg} />
-          </Grid>
-          <Grid className={classes.content} item lg={7} xs={12}>
-            <div className={classes.contentHeader}>
-              <IconButton
-                className={classes.backButton}
-                onClick={this.handleBack}>
-                <ArrowBackIcon />
-              </IconButton>
-            </div>
-            <div className={classes.contentBody}>
-              <LoginForm redirect />
-            </div>
-          </Grid>
+  return (
+    <div className={classes.root}>
+      <Grid className={classes.grid} container>
+        <Grid className={classes.bgWrapper} item lg={5}>
+          <div className={classes.bg} />
         </Grid>
-      </div>
-    );
-  }
-}
+        <Grid className={classes.content} item lg={7} xs={12}>
+          <div className={classes.contentHeader}>
+            <IconButton
+              className={classes.backButton}
+              onClick={handleBack}>
+              <ArrowBackIcon />
+            </IconButton>
+          </div>
+          <div className={classes.contentBody}>
+            <LoginForm redirect />
+          </div>
+        </Grid>
+      </Grid>
+    </div>
+  );
+};
 
 Login.propTypes = {
   className: PropTypes.string,
-  classes: PropTypes.object.isRequired,
-  history: PropTypes.object.isRequired
+  classes: PropTypes.object.isRequired
 };
 
 export default withStyles(styles)(Login);
