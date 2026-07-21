@@ -2,13 +2,41 @@
 
 > 基于 MERN 栈的在线电影票预订 Web 应用
 
-[![GitHub license](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/georgesimos/Movie-app/blob/master/LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 ## 项目简介
 
 Cinema + 是一个完整的在线电影票预订系统，采用 MongoDB、Express.js、React/Redux 和 Node.js 构建。系统分为用户端和管理端两部分，提供电影浏览、影院查询、座位选择、预订管理等核心功能。
 
-**项目地址**: [https://github.com/georgesimos/Movie-app](https://github.com/georgesimos/Movie-app)
+**项目地址**: [cinema-plus-web](https://github.com/rick-peng-li/cinema-plus-web)
+
+## 更新日志
+
+### 2026-07-21
+
+#### 后台管理功能完善
+
+- **列表操作功能**：为电影、影院、场次、预订、用户列表添加了查看详情、编辑和删除功能
+- **查看详情**：独立的只读弹窗，显示完整信息，不可编辑
+- **删除确认**：所有删除操作都需要确认，防止误触
+- **用户权限控制**：
+  - 超级管理员不能被删除
+  - 当前登录用户不能操作自己
+  - 高权限用户才能删除低权限用户
+  - 同级用户不能相互删除
+- **列表排序**：所有列表按创建时间倒序排列，最新数据显示在最前面
+
+#### 接口优化
+
+- **放映场次接口**：使用 MongoDB `populate` 关联查询，返回电影名称和影院名称
+- **所有列表接口**：添加了 `sort({ _id: -1 })` 排序
+
+#### Bug 修复
+
+- **DatePicker 错误**：修复了 `value.isValid is not a function` 错误
+- **TablePagination API**：修复了 MUI X v7 API 变更导致的 `onPageChange` 缺失错误
+- **新增后不刷新**：修复了新增/编辑成功后不关闭弹窗和不刷新列表的问题
+- **删除后不刷新**：修复了删除操作后列表不更新的问题
 
 ## 技术架构
 
